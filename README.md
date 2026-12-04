@@ -75,6 +75,8 @@ São só **3 indicadores**:
 - **Música**: bossa nova durante a partida, samba no menu e no final. Os botões 🎵 (música) e 🔊 (efeitos) ficam no topo.
 - Ganha quem chega ao fechamento (ou pede a conta a partir das 21:00) com o Noleto feliz. Há conquistas e ranking local.
 
+- **Piadas internas**: clenes (de idosos, do anão Marquinhos, da Regina Casé e os clássicos do Tri Clenes), drenes, frenes, glenes, vlenes, frutificação (🍍 abacaxi e 🍉 salada de frutas contam), Repúdio #FIKAADIKA, ANIMALIZED DIVINIZED, ANDRÉ JAMPA ANIMALIZED, Pandified in sleep, MDP!, Hacked by Yuri, Noleto confirmed.
+
 Os textos dos convidados e dos assuntos de clenes, drenes, frenes, glenes (GIFs) e vlenes (vídeos) ficam em `js/data.js` (`CONVIDADOS`, `ASSUNTOS`) e podem ser editados à vontade.
 
 Detalhes de design e balanceamento em [`DESIGN.md`](DESIGN.md). Créditos dos assets em [`CREDITS.md`](CREDITS.md).

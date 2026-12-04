@@ -67,7 +67,7 @@
       nome, turno: 0, sat: 40, en: 70, bar: 5, pts: 0,
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
-      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, mesa: { israel: 0, jampa: 0 } },
+      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, mesa: { israel: 0, jampa: 0 } },
       conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null },
       det: { assuntos: 0, comida: 0, eventos: 0, sobrev: 0 },
       flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
@@ -306,7 +306,7 @@
 
     if (S.turno === 1) return turnoGarcom();
     if (S.turno % 2 === 0) return turnoAssunto();
-    if (S.turno >= 4 && S.turno - S.conv.ultimoTurno >= 5 && Math.random() < 0.2) return eventoConvidado();
+    if (S.turno >= 3 && S.turno - S.conv.ultimoTurno >= 3 && Math.random() < 0.35) return eventoConvidado();
     if (S.turno > 2 && Math.random() < 0.33) return turnoEvento();
     return turnoGarcom();
   }
@@ -467,6 +467,10 @@
       : ["Hmm, que delícia!", "Suculento!", "MDP! Mim dê papai mais um!", "Valeu cada mordida."];
     const fala = item.nol > 0 ? rnd(["Boa escolha!", "Isso! Bom proveito.", "Tá comendo bem, hein?"])
       : rnd(["Tu que sabe... eu passo.", "Coragem, hein?"]);
+    if (item.fruta) {
+      S.cont.fruta++;
+      return resultado({ titulo: `${extraTitulo}${item.emoji} Frutificação concluída!`, deltas: d, fala: rnd(["Frutificou! Respeito, visse.", "Isso, {nome}! Frutificação é saúde.", "Frutificando no rodízio. Tu é diferenciado."]) });
+    }
     resultado({ titulo: `${extraTitulo}${item.emoji} ${rnd(textos)}`, deltas: d, fala });
   }
 
@@ -557,7 +561,7 @@
     const opcoes = ev.opcoes;
     painel(`
       <p class="painel-titulo">${esc(ev.titulo)}</p>
-      <p class="painel-texto">${esc(ev.texto)}</p>
+      <p class="painel-texto">${esc(ev.texto.replace(/\{nome\}/g, S.nome))}</p>
       <div class="opcoes">${opcoes.map((o, i) => `<button class="opcao" data-i="${i}"><span class="op-ico">👉</span><span>${esc(o.t)}</span></button>`).join("")}</div>`);
     document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
       SFX.tocar("clink");
@@ -565,6 +569,7 @@
       let efeito = o.e, resp = o.r;
       if (o.chance !== undefined && Math.random() > o.chance) { efeito = o.alt.e; resp = o.alt.r; }
       if (o.flag === "opsec") S.cont.opsec++;
+      if (o.fruta) S.cont.fruta++;
       if (o.flag === "amigoGarcom") S.flags.amigoGarcom = true;
       if (o.convidado === "senta") { const cv = CONVIDADOS[ev.convidado]; S.conv.atual = cv.id; S.conv.turnos = cv.turnosNaMesa; S.cont.mesa[cv.id]++; atualizarConvidado(); toast(`🪑 ${cv.apelido} sentou com vocês por ${cv.turnosNaMesa} turnos! ${cv.perk}.`, "info", 2800); }
       const d = aplicar(efeito, "eventos");
@@ -692,7 +697,7 @@
   function convFala(id, texto, aparecer = false) {
     mostrarConvidado(id);
     const balao = $("conv-balao");
-    balao.textContent = texto;
+    balao.textContent = texto.replace(/\{nome\}/g, S ? S.nome : "amigo");
     balao.classList.add("on");
     clearTimeout(convTimer);
     convTimer = setTimeout(() => {
@@ -722,10 +727,10 @@
   function convidadoNoResultado() {
     if (!S || S.fim) return null;
     if (S.conv.turnos > 0) {
-      if (Math.random() < 0.35) convFala(S.conv.atual, rnd(CONVIDADOS[S.conv.atual].falasNaMesa));
+      if (Math.random() < 0.5) convFala(S.conv.atual, rnd(CONVIDADOS[S.conv.atual].falasNaMesa));
       return null;
     }
-    if (S.turno < 3 || S.turno - S.conv.ultimoTurno < 4 || Math.random() > 0.1) return null;
+    if (S.turno < 2 || S.turno - S.conv.ultimoTurno < 2 || Math.random() > 0.25) return null;
     S.conv.ultimoTurno = S.turno;
     const cv = rnd(Object.values(CONVIDADOS));
     const c = rnd(cv.cameos);

@@ -10,10 +10,10 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Nunito", system-ui, sans-serif; color: var(--creme);
   background-color: var(--bg1);
-  background-image: radial-gradient(ellipse at top, rgba(107,42,20,.55) 0%, rgba(42,18,11,.8) 70%),
+  background-image: radial-gradient(ellipse at top, rgba(107,42,20,.45) 0%, rgba(42,18,11,.72) 70%),
                     url("../assets/img/bg-churrascaria.jpg");
   background-size: cover, cover;
-  background-position: center, center top;
+  background-position: center, center;
   background-attachment: fixed, fixed;
   overflow: hidden; user-select: none; -webkit-user-select: none;
 }

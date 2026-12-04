@@ -6,7 +6,7 @@ Poucas regras, todas visíveis. Três indicadores com nome escrito, e todo resul
 ## Loop
 - 19:00 → 23:00; cada turno = 6 min; 40 turnos. A partida sempre termina.
 - **Turnos pares**: assunto (3 opções, 8 s; se acabar o tempo, silêncio constrangedor: −12 de humor).
-- **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (~20%, com intervalo de 5 turnos).
+- **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (~35%, com intervalo de 3 turnos).
 - Fim de cada turno: energia −3, barriga −1,5, humor −(3 + turno/7). Com um convidado sentado, o humor cai 2 a menos.
 
 ## Indicadores
