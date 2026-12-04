@@ -6,8 +6,8 @@ Poucas regras, todas visíveis. Três indicadores com nome escrito, e todo resul
 ## Loop
 - 19:00 → 00:00; cada turno = 6 min; 50 turnos. A partida sempre termina.
 - **Turnos pares**: assunto (3 opções, 8 s; se acabar o tempo, silêncio constrangedor: −12 de humor).
-- **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (~35%, com intervalo de 3 turnos).
-- Fim de cada turno: energia −2,7 (135 na noite toda), barriga −1,5, humor −(3 + progresso da noite × 5, até −8). Com um convidado sentado, o humor cai 2 a menos.
+- **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (intervalo de 3 turnos; 50% com a mesa vazia, 35% com alguém sentado).
+- Fim de cada turno: energia −2,7 (135 na noite toda), barriga −1,5, humor −(3 + progresso da noite × 5, até −8). Com um convidado sentado, o humor cai 1 a menos.
 
 ## Indicadores
 | Indicador | Sobe | Desce | Fim |
@@ -37,7 +37,9 @@ Enjoo (virou barriga), fome escondida do Noleto, ficha verde/vermelha, combo, vi
 Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 70, servir o que ele gosta) vence ~40% das partidas. Quem joga às cegas quase nunca chega à meia-noite.
 
 ## Convidados
-Sentado: humor cai 2 a menos por turno. Assunto da categoria favorita dele (Israel: Clenes; Jampa: Pernambuco) com valor positivo: +4 de humor e +40 pontos.
+Sentar: com a mesa vazia, o evento de convidado é uma **chegada** em 80% das vezes (`chegadas` em data.js). Elas se repetem na noite: primeiro as variações inéditas, e as marcadas `volta: true` só depois que ele já sentou uma vez. Quem acabou de ir embora espera 5 turnos antes de voltar. Simulação: quem sempre aceita recebe ~3 convites por noite e passa ~15 dos 50 turnos com convidado (antes eram ~6, porque a chegada só acontecia uma vez por partida).
+Assuntos com `com: "israel"`/`"jampa"` só aparecem com ele sentado (70% de chance de um entrar na lista), contam como assunto que ele curte (bônus) e trazem a fala dele em `rc`. Sentado, ele às vezes também cobra assunto (`puxaAssunto`).
+Sentado: humor cai 1 a menos por turno. Assunto da categoria favorita dele (Israel: Clenes; Jampa: Pernambuco) com valor positivo: +4 de humor e +40 pontos.
 Eventos especiais (1× por partida cada): encontro Israel × Jampa (40% se alguém está sentado), live do Jampa (reflexo, janela de 900 ms que encolhe à noite: +10 / −4), aposta do Israel (+6 / −3, resolve no próximo garçom).
 
 ## Cenas em cadeia

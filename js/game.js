@@ -116,7 +116,7 @@
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
       cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, live: 0, mesa: { israel: 0, jampa: 0 } },
-      conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null },
+      conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null, saiu: null },
       det: { assuntos: 0, comida: 0, eventos: 0, sobrev: 0 },
       aposta: null, flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
     };
@@ -366,7 +366,8 @@
 
     if (S.turno === 1) return turnoGarcom();
     if (S.turno % 2 === 0) return turnoAssunto();
-    if (S.turno >= 3 && S.turno - S.conv.ultimoTurno >= 3 && Math.random() < 0.35) return eventoConvidado();
+    // mesa sem convidado: alguém aparece com mais frequência (e costuma querer sentar)
+    if (S.turno >= 3 && S.turno - S.conv.ultimoTurno >= 3 && Math.random() < (S.conv.turnos > 0 ? 0.35 : 0.5)) return eventoConvidado();
     // com convidado na mesa, menos eventos genéricos: sobra garçom (comida) pras dinâmicas dele
     if (S.turno > 2 && Math.random() < (S.conv.turnos > 0 ? 0.15 : 0.33)) return turnoEvento();
     return turnoGarcom();
@@ -379,7 +380,7 @@
     S.bar = clamp(S.bar - 1.5);
     const naMesa = S.conv.turnos > 0;
     // a queda acelera ao longo da noite (até −8 no fim), independente do nº de turnos
-    S.sat = clamp(S.sat - (3 + Math.floor((S.turno / CONFIG.TURNOS) * 40 / 7)) + (naMesa ? 2 : 0));
+    S.sat = clamp(S.sat - (3 + Math.floor((S.turno / CONFIG.TURNOS) * 40 / 7)) + (naMesa ? 1 : 0));
     if (naMesa && --S.conv.turnos === 0) convidadoVaiEmbora();
     else if (naMesa) atualizarConvidado();
     S.pts += 5; S.det.sobrev += 5;
@@ -395,12 +396,29 @@
     "E aí, {nome}, conta as novidades!", "Rapaz... (ele te olha esperando um assunto)",
     "Fala aí, {nome}! Tô ouvindo.", "Hmm... (mastigando e te olhando)", "Bora, puxa um assunto massa aí!",
     "E então, {nome}?", "(Noleto toma um gole de guaraná e espera)",
+    "Fala alguma coisa aí, que eu tô sem assunto. Só tenho glene.", "(Noleto rola o feed, olha pra você, rola o feed de novo)",
+    "Rapaz, tu tá calado hoje. Tá processando a picanha?", "Me conta uma coisa massa que aconteceu essa semana.",
+    "(Noleto ajeita os óculos e apoia o queixo na mão, esperando)", "Vai, puxa um papo. Valendo uma fatia de queijo coalho.",
+    "Oxe, deu tela azul aí, {nome}?", "E aí? Tô aqui, ó. Presente. Fisicamente, inclusive.",
+    "(Noleto tamborila na mesa no ritmo de frevo)", "Pergunta qualquer coisa. Menos de política.",
+  ];
+  const FALAS_ESPERA_TARDE = [
+    "(Noleto olha o relógio... e depois pra você)", "Rapaz, já tá ficando tarde, hein. Me segura com um papo bom.",
+    "Meu sofá tá me chamando por telepatia, {nome}.", "(Noleto boceja e tenta disfarçar com um gole de café)",
+    "Tô cheio, mas a conversa ainda cabe. Manda.", "Esse horário eu normalmente tô de pijama, visse.",
+    "Bora, último gás: me conta uma coisa boa.",
   ];
 
   function escolherAssuntos(qtd) {
-    let livres = ASSUNTOS.filter(a => !S.assuntosUsados.has(a));
-    if (livres.length < qtd) { S.assuntosUsados.clear(); livres = [...ASSUNTOS]; }
-    let escolha = embaralhar(livres).slice(0, qtd);
+    // assuntos com `com` só aparecem com aquele convidado sentado
+    const cv = convSentado();
+    const pode = a => !a.com || (cv && a.com === cv.id);
+    let livres = ASSUNTOS.filter(a => pode(a) && !S.assuntosUsados.has(a));
+    if (livres.length < qtd) { S.assuntosUsados.clear(); livres = ASSUNTOS.filter(pode); }
+    let escolha = embaralhar(livres.filter(a => !a.com)).slice(0, qtd);
+    // com convidado na mesa, quase sempre entra um assunto que só existe com ele
+    const doConv = cv ? embaralhar(livres.filter(a => a.com === cv.id)) : [];
+    if (doConv.length && Math.random() < 0.7) escolha[escolha.length - 1] = doConv[0];
     if (!escolha.some(a => a.s > 0)) {
       const bom = embaralhar(livres.filter(a => a.s > 0 && !escolha.includes(a)))[0];
       if (bom) escolha[0] = bom;
@@ -411,13 +429,15 @@
   function turnoAssunto() {
     const cansado = S.en < 15;
     const lista = escolherAssuntos(cansado ? 2 : 3);
-    falar(rnd(FALAS_ESPERA));
     const cv = convSentado();
+    const tarde = S.turno >= CONFIG.TURNO_SOBREMESA;
+    falar(rnd(tarde && Math.random() < 0.5 ? FALAS_ESPERA_TARDE : FALAS_ESPERA));
+    if (cv && cv.puxaAssunto && Math.random() < 0.35) setTimeout(() => { if (convSentado() === cv) convFala(cv.id, rnd(cv.puxaAssunto)); }, 600);
     const html = lista.map((a, i) => {
       const cat = CATEGORIAS[a.cat];
       const ico = cat ? cat.icone : a.icone || "💬";
-      const curte = cv && a.cat === cv.curte;
-      return `<button class="opcao" data-i="${i}"><span class="op-ico">${ico}</span><span>${esc(a.t)}</span>${cat ? `<span class="op-tag">${cat.nome}</span>` : ""}${curte ? `<span class="op-tag op-tag-conv" style="--cor-conv:${cv.cor}">🪑 ${cv.curteTag}</span>` : ""}</button>`;
+      const curte = cv && (a.cat === cv.curte || a.com === cv.id);
+      return `<button class="opcao" data-i="${i}"><span class="op-ico">${ico}</span><span>${esc(a.t)}</span>${cat ? `<span class="op-tag">${cat.nome}</span>` : ""}${curte ? `<span class="op-tag op-tag-conv" style="--cor-conv:${cv.cor}">🪑 ${a.com ? `Com o ${cv.apelido}` : cv.curteTag}</span>` : ""}</button>`;
     }).join("");
     painel(`
       <p class="painel-titulo">💬 Sobre o que falar?</p>
@@ -440,9 +460,10 @@
     S.assuntosUsados.add(a);
     const v = a.s;
     const cv = convSentado();
-    const bonus = cv && a.cat === cv.curte && v > 0;   // o convidado embala o assunto
+    const bonus = cv && (a.cat === cv.curte || a.com === cv.id) && v > 0;   // o convidado embala o assunto
     const d = aplicar({ sat: v + (bonus ? 4 : 0), en: -2, pts: Math.max(0, v) * 10 + (bonus ? 40 : 0) }, "assuntos");
-    if (bonus) convFala(cv.id, rnd(cv.curteFala));
+    if (a.com && a.rc && cv && cv.id === a.com) convFala(cv.id, a.rc);
+    else if (bonus) convFala(cv.id, rnd(cv.curteFala));
     const sfx = v >= 8 ? "laugh" : v > 0 ? "success" : v <= -6 ? "trombone" : null;
     if (v >= 8) animarNoleto("pula"); else if (v < 0) animarNoleto("treme");
     if (a.f && S.sat > 0) {
@@ -809,6 +830,7 @@
   }
   function convidadoVaiEmbora() {
     const cv = CONVIDADOS[S.conv.atual];
+    S.conv.saiu = { id: cv.id, turno: S.turno };
     convFala(cv.id, cv.saida);
     toast(`👋 ${cv.apelido} foi embora.`, "info", 1800);
     $("conv-turnos").textContent = "";
@@ -937,11 +959,15 @@
     const sentado = convSentado();
     if (sentado && !S.flags.encontro && Math.random() < 0.4) return eventoEncontro();
     // com alguém sentado, só esse convidado puxa eventos; senão, sorteia
-    const cv = sentado || rnd(Object.values(CONVIDADOS));
+    // (quem acabou de ir embora dá um tempinho antes de voltar)
+    const todos = Object.values(CONVIDADOS);
+    const disponiveis = todos.filter(c => !(S.conv.saiu && S.conv.saiu.id === c.id && S.turno - S.conv.saiu.turno < 5));
+    const cv = sentado || rnd(disponiveis.length ? disponiveis : todos);
     if (cv.id === "jampa" && !S.flags.live && Math.random() < 0.35) return eventoLive();
     if (cv.id === "israel" && !S.flags.aposta && S.turno < CONFIG.TURNO_ULTIMA - 2 && Math.random() < 0.35) return eventoAposta();
     let ev = null;
-    if (S.conv.turnos <= 0 && !S.eventosUsados.has(cv.chegada.id) && Math.random() < 0.6) ev = cv.chegada;
+    // sem ninguém na mesa, o convidado costuma chegar querendo sentar (pode acontecer várias vezes na noite)
+    if (S.conv.turnos <= 0 && S.turno < CONFIG.TURNOS - 2 && Math.random() < 0.8) ev = chegadaDe(cv);
     if (!ev) {
       const livres = cv.eventos.filter(e => !S.eventosUsados.has(e.id) && (!e.precisaPrato || S.prato.length));
       if (!livres.length) return turnoGarcom();
@@ -949,6 +975,14 @@
     }
     ev.convidado = cv.id;
     eventoGenerico(ev);
+  }
+
+  // chegadas: variações ainda não vistas primeiro; depois, volta a repetir
+  function chegadaDe(cv) {
+    const ja = S.cont.mesa[cv.id] > 0 || S.eventosUsados.has(cv.chegadas[0].id);
+    const lista = cv.chegadas.filter(e => !e.volta || ja);
+    const livres = lista.filter(e => !S.eventosUsados.has(e.id));
+    return rnd(livres.length ? livres : lista);
   }
 
   /* ================= FIM DE JOGO ================= */
