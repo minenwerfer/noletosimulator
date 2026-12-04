@@ -19,6 +19,7 @@ Poucas regras, todas visíveis. Três indicadores com nome escrito, e todo resul
 Errar um quiz: −6 de humor.
 
 ## Garçom
+- **Dar pro convidado** (só com alguém sentado): +3 de humor, o convidado fica +1 turno.
 - **Aceitar**: só afeta você (energia + barriga).
 - **Servir o Noleto**: só afeta o humor dele (valor do item; pode ser negativo, como no coração de frango).
 - **Recusar**: nada (exceto recusar a Picanha Dourada, que irrita o Noleto).
@@ -34,3 +35,7 @@ Enjoo (virou barriga), fome escondida do Noleto, ficha verde/vermelha, combo, vi
 
 ## Dificuldade (testada com bots)
 Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 70, servir o que ele gosta) vence ~40% das partidas. Quem joga às cegas quase nunca chega às 23h.
+
+## Convidados
+Sentado: humor cai 2 a menos por turno. Assunto da categoria favorita dele (Israel: Clenes; Jampa: Pernambuco) com valor positivo: +4 de humor e +40 pontos.
+Eventos especiais (1× por partida cada): encontro Israel × Jampa (40% se alguém está sentado), live do Jampa (reflexo, janela de 900 ms que encolhe à noite: +10 / −4), aposta do Israel (+6 / −3, resolve no próximo garçom).

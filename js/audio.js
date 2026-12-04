@@ -39,23 +39,38 @@ const SFX = (() => {
   let musicaMuda = localStorage.getItem("nrs_musica_mudo") === "1";
   let faixaAtual = null;
 
+  // Fade próprio: o fade do Howler (html5) às vezes trava o volume em 0 quando a
+  // faixa volta a tocar depois de um fade+pause (ex.: "Jogar de novo").
+  const fadeTimers = {};
+  function fadeVol(nome, alvo, ms, aoFim) {
+    const m = musicas[nome];
+    clearInterval(fadeTimers[nome]);
+    const ini = m.volume(), t0 = performance.now();
+    fadeTimers[nome] = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      m.volume(ini + (alvo - ini) * k);
+      if (k >= 1) { clearInterval(fadeTimers[nome]); aoFim && aoFim(); }
+    }, 40);
+  }
+
   function musica(nome) {
     if (typeof Howl === "undefined") return;
-    if (nome === faixaAtual && musicas[nome] && musicas[nome].playing()) return;
-    const nomeAnt = faixaAtual, anterior = nomeAnt && nomeAnt !== nome && musicas[nomeAnt];
+    if (nome === faixaAtual && musicas[nome] && musicas[nome].playing() && musicas[nome].volume() > 0.01) return;
+    const nomeAnt = faixaAtual;
     faixaAtual = nome;
-    if (anterior) { anterior.fade(anterior.volume(), 0, 800); setTimeout(() => { if (faixaAtual !== nomeAnt) anterior.pause(); }, 820); }
+    if (nomeAnt && nomeAnt !== nome && musicas[nomeAnt])
+      fadeVol(nomeAnt, 0, 800, () => { if (faixaAtual !== nomeAnt) musicas[nomeAnt].pause(); });
     if (!nome || musicaMuda) return;
     if (!musicas[nome]) musicas[nome] = new Howl({ src: [`assets/music/${nome}.mp3`], loop: true, html5: true, volume: 0 });
     const m = musicas[nome];
     if (!m.playing()) m.play();
-    m.fade(m.volume(), FAIXAS[nome], 1200);
+    fadeVol(nome, FAIXAS[nome], 1200);
   }
 
   function alternarMusica() {
     musicaMuda = !musicaMuda;
     localStorage.setItem("nrs_musica_mudo", musicaMuda ? "1" : "0");
-    if (musicaMuda) Object.values(musicas).forEach(m => m.pause());
+    if (musicaMuda) Object.keys(musicas).forEach(n => { clearInterval(fadeTimers[n]); musicas[n].pause(); });
     else if (faixaAtual) { const f = faixaAtual; faixaAtual = null; musica(f); }
     return musicaMuda;
   }

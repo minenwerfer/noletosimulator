@@ -80,3 +80,18 @@ São só **3 indicadores**:
 Os textos dos convidados e dos assuntos de clenes, drenes, frenes, glenes (GIFs) e vlenes (vídeos) ficam em `js/data.js` (`CONVIDADOS`, `ASSUNTOS`) e podem ser editados à vontade.
 
 Detalhes de design e balanceamento em [`DESIGN.md`](DESIGN.md). Créditos dos assets em [`CREDITS.md`](CREDITS.md).
+
+## Convidados: dinâmicas
+- **Gosto do convidado**: com Israel (curte Clenes) ou Jampa (curte Pernambuco) sentado, os assuntos que ele curte ganham etiqueta 🪑 e dão bônus de humor.
+- **Dar comida pro convidado**: botão extra no garçom; ele fica +1 turno na mesa.
+- **Encontro Israel × Jampa**: o outro aparece; dá pra trocar quem fica sentado.
+- **Live do Jampa**: toque no botão quando ele ficar vermelho (nem antes, nem depois).
+- **Aposta do Israel**: aposte se o Noleto vai curtir o próximo espeto.
+- As falas dos convidados também aparecem no painel do resultado, e o "Continuar" espera um instante pra dar tempo de ler.
+
+## Pré-carregamento e cache
+`js/manifest.js` lista todos os assets (imagens, emojis, sons). Ele é **gerado**: depois de adicionar ou trocar qualquer arquivo em `assets/`, rode
+
+    python3 tools/gerar-manifesto.py
+
+O jogo pré-carrega e decodifica as imagens no menu (barra "Acendendo a churrasqueira…"), e o `sw.js` (service worker) guarda tudo em cache: a partir da segunda visita abre na hora, até offline. HTML/JS/CSS sempre vêm da rede primeiro, então deploys novos aparecem sem limpar cache.

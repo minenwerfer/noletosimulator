@@ -33,11 +33,12 @@
   const RUIM_SE_SOBE = { bar: true };
 
   /* ---------------- fotos do Noleto ---------------- */
+  // o manifesto já diz qual arquivo existe: nada de testar extensão por extensão (404s)
   const fotoCache = {};
   function fotoNoleto(humor) {
     if (fotoCache[humor]) return fotoCache[humor];
-    const base = NOLETO_FOTOS[humor];
-    const tentativas = ["jpg", "jpeg", "png", "webp"].map(ext => `${base}.${ext}`);
+    const conhecida = typeof MANIFESTO !== "undefined" && MANIFESTO.noleto[humor];
+    const tentativas = conhecida ? [conhecida] : ["jpg", "jpeg", "png", "webp"].map(ext => `${NOLETO_FOTOS[humor]}.${ext}`);
     fotoCache[humor] = new Promise(resolve => {
       const tentar = i => {
         if (i >= tentativas.length) return resolve(`assets/noleto/placeholder-${humor}.svg`);
@@ -50,6 +51,53 @@
     });
     return fotoCache[humor];
   }
+
+  /* ---------------- pré-carregamento ---------------- */
+  // Baixa e DECODIFICA as imagens em segundo plano, por prioridade, com poucas
+  // conexões simultâneas. As referências ficam guardadas para o navegador não
+  // descartar os bitmaps decodificados: trocar a foto do Noleto ou o prato fica instantâneo.
+  const imgsVivas = [];
+  function precarregarImagens(aoProgresso) {
+    const M = typeof MANIFESTO !== "undefined" ? MANIFESTO : null;
+    if (!M) return Promise.resolve();
+    const fila = [...new Set([
+      ...Object.values(M.noleto), "assets/img/bg-churrascaria.jpg",
+      ...M.personagens, ...M.imagens, ...M.emoji,
+    ])];
+    const total = fila.length;
+    let feitos = 0, i = 0;
+    const um = url => new Promise(res => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      imgsVivas.push(img);
+      (img.decode ? img.decode() : new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; }))
+        .catch(() => {}).then(() => { feitos++; aoProgresso && aoProgresso(feitos, total); res(); });
+    });
+    const trabalhador = async () => { while (i < fila.length) await um(fila[i++]); };
+    return Promise.all(Array.from({ length: 6 }, trabalhador));
+  }
+
+  function iniciarPrecarga() {
+    const el = $("precarga");
+    const inicio = performance.now();
+    precarregarImagens((n, total) => {
+      if (!el) return;
+      el.querySelector(".precarga-fill").style.width = `${Math.round((n / total) * 100)}%`;
+      if (n === total) {
+        el.querySelector(".precarga-txt").textContent = "Tudo pronto! 🔥";
+        // carregou rápido (veio do cache)? nem mostra
+        if (performance.now() - inicio < 400) el.classList.add("escondido");
+        else setTimeout(() => el.classList.add("sumindo"), 1200);
+      }
+    });
+  }
+
+  function registrarServiceWorker() {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
   const porFoto = (el, humor) => fotoNoleto(humor).then(url => { el.src = url; });
 
   /* ---------------- telas ---------------- */
@@ -67,10 +115,10 @@
       nome, turno: 0, sat: 40, en: 70, bar: 5, pts: 0,
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
-      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, mesa: { israel: 0, jampa: 0 } },
+      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, live: 0, mesa: { israel: 0, jampa: 0 } },
       conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null },
       det: { assuntos: 0, comida: 0, eventos: 0, sobrev: 0 },
-      flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
+      aposta: null, flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
     };
   }
 
@@ -191,6 +239,8 @@
     }).join("");
   }
 
+  const chipsTexto = deltas => deltas.map(([k, d]) => `${ICONES[k]} ${d > 0 ? "+" : ""}${d}`).join("  ");
+
   function statChips(item) {
     const c = [];
     const fmt = (k, v) => {
@@ -274,13 +324,23 @@
     const cameo = convidadoNoResultado();
     if (cameo) { deltas = deltas.concat(cameo.deltas); texto = (texto ? texto + "<br>" : "") + `<span style="color:#9fd4ff">🙋 ${esc(cameo.texto)}</span>`; }
     if (sfx) SFX.tocar(sfx);
+    // fala de convidado deste resultado (dita agora há pouco): repete no painel pra não passar batido
+    const uf = S.conv.ultimaFala;
+    const falaConv = uf && performance.now() - uf.t < 1500 ? uf : null;
+    const cvF = falaConv && CONVIDADOS[falaConv.id];
+    const leitura = falaConv ? Math.min(2200, Math.max(1000, falaConv.texto.length * 40)) : 0;
     painel(`
       <div class="resultado">
         ${titulo ? `<p class="painel-titulo" style="justify-content:center">${titulo}</p>` : ""}
         ${texto ? `<p class="painel-texto">${texto}</p>` : ""}
+        ${cvF ? `<div class="fala-conv" style="--cor-conv:${cvF.cor}"><img src="${cvF.foto}" alt=""><p><b>${esc(cvF.apelido)}:</b> “${esc(falaConv.texto)}”</p></div>` : ""}
         <div class="resultado-deltas">${chipsHTML(deltas)}</div>
-        <button class="btn continuar" id="btn-continuar">Continuar ▶</button>
+        <button class="btn continuar ${leitura ? "lendo" : ""}" id="btn-continuar" style="--leitura:${leitura}ms" ${leitura ? "disabled" : ""}>Continuar ▶</button>
       </div>`);
+    if (leitura) {
+      const b = $("btn-continuar");
+      setTimeout(() => { if (b.isConnected) { b.disabled = false; b.classList.remove("lendo"); } }, leitura);
+    }
     $("btn-continuar").onclick = ev => {
       if (S.fim || ev.currentTarget.disabled) return;
       ev.currentTarget.disabled = true;
@@ -350,15 +410,17 @@
     const cansado = S.en < 15;
     const lista = escolherAssuntos(cansado ? 2 : 3);
     falar(rnd(FALAS_ESPERA));
+    const cv = convSentado();
     const html = lista.map((a, i) => {
       const cat = CATEGORIAS[a.cat];
       const ico = cat ? cat.icone : a.icone || "💬";
-      return `<button class="opcao" data-i="${i}"><span class="op-ico">${ico}</span><span>${esc(a.t)}</span>${cat ? `<span class="op-tag">${cat.nome}</span>` : ""}</button>`;
+      const curte = cv && a.cat === cv.curte;
+      return `<button class="opcao" data-i="${i}"><span class="op-ico">${ico}</span><span>${esc(a.t)}</span>${cat ? `<span class="op-tag">${cat.nome}</span>` : ""}${curte ? `<span class="op-tag op-tag-conv" style="--cor-conv:${cv.cor}">🪑 ${cv.curteTag}</span>` : ""}</button>`;
     }).join("");
     painel(`
       <p class="painel-titulo">💬 Sobre o que falar?</p>
       <div class="timer"><div id="timer-fill"></div></div>
-      <p class="painel-dica">Escolha algo que o Noleto curta pra subir o 😊 humor dele. Falar gasta um pouco de ⚡.</p>
+      <p class="painel-dica">Escolha algo que o Noleto curta pra subir o 😊 humor dele. Falar gasta um pouco de ⚡.${cv ? ` Se o ${cv.apelido} curtir e o Noleto também, ganha bônus!` : ""}</p>
       ${cansado ? `<p class="painel-texto" style="color:#ff9c94">😵 Você tá sem energia: menos ideias de assunto...</p>` : ""}
       <div class="opcoes">${html}</div>`);
     iniciarTimer($("timer-fill"), CONFIG.TEMPO_ASSUNTO, () => {
@@ -375,7 +437,10 @@
   function escolherAssunto(a) {
     S.assuntosUsados.add(a);
     const v = a.s;
-    const d = aplicar({ sat: v, en: -2, pts: Math.max(0, v) * 10 }, "assuntos");
+    const cv = convSentado();
+    const bonus = cv && a.cat === cv.curte && v > 0;   // o convidado embala o assunto
+    const d = aplicar({ sat: v + (bonus ? 4 : 0), en: -2, pts: Math.max(0, v) * 10 + (bonus ? 40 : 0) }, "assuntos");
+    if (bonus) convFala(cv.id, rnd(cv.curteFala));
     const sfx = v >= 8 ? "laugh" : v > 0 ? "success" : v <= -6 ? "trombone" : null;
     if (v >= 8) animarNoleto("pula"); else if (v < 0) animarNoleto("treme");
     if (a.f && S.sat > 0) {
@@ -423,6 +488,7 @@
   function turnoGarcom() {
     const item = escolherItem();
     S.ultimoItem = item.id;
+    if (S.aposta) resolverAposta(item);
     SFX.tocar(item.tipo === "bebida" ? "pour" : "sizzle");
     if (item.rara) { toast("✨ RODADA ESPECIAL DO CHEF! ✨", "ouro"); SFX.tocar("success"); }
     falar(item.nol < 0 ? `Hmm... ${item.noletoFala}` : rnd(["Olha aí! ", "Opa! ", "Hmm... ", ""]) + item.noletoFala);
@@ -449,7 +515,9 @@
         <button class="btn" id="g-aceitar">✅ Aceitar</button>
         <button class="btn btn-recusar" id="g-recusar">❌ Recusar</button>
         <button class="btn btn-servir" id="g-servir">🤲 Servir o Noleto</button>
+        ${convSentado() ? `<button class="btn btn-conv" id="g-conv" style="--cor-conv:${convSentado().cor}">🍽️ Dar pro ${convSentado().apelido} <small>(fica +1 turno)</small></button>` : ""}
       </div>`);
+    if ($("g-conv")) $("g-conv").onclick = () => { SFX.tocar("clink"); darConvidado(item); };
     $("g-aceitar").onclick = () => { SFX.tocar("clink"); item.corte ? minigameCorte(item) : comer(item, 1); };
     $("g-recusar").onclick = () => { SFX.tocar("clink"); recusar(item); };
     $("g-servir").onclick = () => { SFX.tocar("clink"); servir(item); };
@@ -491,6 +559,17 @@
       : item.nol > 0 ? rnd(["Valeu, {nome}! Gentileza, hein?", "Opa, obrigado!", "Tu é um garçom melhor que o garçom!"])
       : item.noletoFala;
     resultado({ titulo: "🤲 Você serviu o Noleto", texto: item.nol < 0 ? "Hmm... ele não curtiu muito." : "", deltas: d, fala, sfx: item.nol >= 8 ? "success" : item.nol < 0 ? "trombone" : null });
+  }
+
+  // dar comida pro convidado sentado: ele fica mais um turno e o Noleto curte a gentileza
+  function darConvidado(item) {
+    const cv = convSentado();
+    if (!cv) return recusar(item);
+    S.conv.turnos = Math.min(S.conv.turnos + 1, cv.turnosNaMesa + 2);
+    atualizarConvidado();
+    convFala(cv.id, rnd(cv.ganhouComida));
+    const d = aplicar({ sat: 3, pts: 25 }, "eventos");
+    resultado({ titulo: `🍽️ ${item.emoji} Pro ${cv.apelido}!`, texto: `${cv.apelido} fica mais um turno na mesa.`, deltas: d, fala: "Olha a gentileza! Rodízio de amigo é assim.", sfx: "success" });
   }
 
   /* ----- minigame: corte na mesa ----- */
@@ -697,7 +776,9 @@
   function convFala(id, texto, aparecer = false) {
     mostrarConvidado(id);
     const balao = $("conv-balao");
-    balao.textContent = texto.replace(/\{nome\}/g, S ? S.nome : "amigo");
+    texto = texto.replace(/\{nome\}/g, S ? S.nome : "amigo");
+    if (S) S.conv.ultimaFala = { id, texto, t: performance.now() };
+    balao.textContent = texto;
     balao.classList.add("on");
     clearTimeout(convTimer);
     convTimer = setTimeout(() => {
@@ -737,10 +818,118 @@
     convFala(cv.id, rnd(cv.cameoOi), true);
     return { texto: c.t, deltas: aplicar(c.e, "eventos") };
   }
+  const convSentado = () => (S && S.conv.turnos > 0 ? CONVIDADOS[S.conv.atual] : null);
+  const comNome = t => t.replace(/\{nome\}/g, S.nome);
+
+  /* Encontro: um sentado, o outro chega. Pode trocar quem fica na mesa. */
+  function eventoEncontro() {
+    S.flags.encontro = true;
+    const sentado = convSentado();
+    const chegou = Object.values(CONVIDADOS).find(c => c.id !== sentado.id);
+    const sub = t => t.replace(/\{sentado\}/g, sentado.apelido).replace(/\{chegou\}/g, chegou.apelido);
+    SFX.tocar("applause");
+    convFala(chegou.id, rnd(chegou.saudacoes), true);
+    falar("KKKKKK os dois juntos! Agora lascou.");
+    const E = ENCONTRO_CONVIDADOS;
+    painel(`
+      <p class="painel-titulo">${esc(E.titulo)}</p>
+      <p class="painel-texto">${esc(E.texto[sentado.id])}</p>
+      <div class="opcoes">${E.opcoes.map((o, i) => `<button class="opcao" data-i="${i}"><span class="op-ico">👉</span><span>${esc(sub(o.t))}</span></button>`).join("")}</div>`);
+    document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
+      SFX.tocar("clink");
+      const o = E.opcoes[+b.dataset.i];
+      if (o.troca) {
+        S.conv.atual = chegou.id; S.conv.turnos = chegou.turnosNaMesa; S.cont.mesa[chegou.id]++;
+        S.conv.falando = null; atualizarConvidado();
+        toast(`🪑 ${chegou.apelido} sentou no lugar do ${sentado.apelido}!`, "info", 2200);
+      }
+      const d = aplicar(o.e, "eventos");
+      if ((o.e.sat || 0) >= 8) animarNoleto("pula"); else if ((o.e.sat || 0) < 0) animarNoleto("treme");
+      resultado({ deltas: d, fala: sub(o.r), sfx: (o.e.sat || 0) >= 8 ? "laugh" : (o.e.sat || 0) < 0 ? "trombone" : "success" });
+    });
+  }
+
+  /* Live do Jampa: toque quando o botão ficar vermelho (janela curta) */
+  function eventoLive() {
+    S.flags.live = true;
+    const L = LIVE_JAMPA;
+    SFX.tocar("whoosh");
+    convFala("jampa", "OLÁ OLÁ OLÁ, CHAT! #FIKAADIKA", true);
+    falar("Oxe, tô ao vivo?!");
+    painel(`
+      <p class="painel-titulo">${esc(L.titulo)}</p>
+      <p class="painel-texto">${esc(comNome(L.texto))}</p>
+      <div class="mash-area"><button class="mash-btn live-btn" id="l-btn">aguarde…</button></div>`);
+    S.travado = true; atualizarHUD();
+    const btn = $("l-btn");
+    let estado = "espera", tAcende = null;
+    const janela = Math.max(550, 900 - S.turno * 8);   // fica mais apertado à noite
+    const fim = (ok, motivo) => {
+      if (estado === "fim") return;
+      estado = "fim"; clearTimeout(tAcende); clearTimeout(tApaga);
+      btn.disabled = true; S.travado = false;
+      if (ok) {
+        S.cont.live++;
+        confetti({ particleCount: 80, spread: 80, origin: { y: 0.7 } });
+        convFala("jampa", "UM SALVE PROS COVARDES E COVARDAS! #FIKAADIKA POSESEX");
+        resultado({ titulo: "🔴 #FIKAADIKA!", deltas: aplicar({ sat: 10, pts: 120 }, "eventos"), fala: comNome(rnd(L.acertou)), sfx: "applause" });
+      } else {
+        resultado({ titulo: "🔴 Live interrompida", texto: motivo, deltas: aplicar({ sat: -4 }), fala: "KKKK tu travou ao vivo, rapaz.", sfx: "trombone", repudio: true });
+      }
+    };
+    let tApaga = null;
+    tAcende = setTimeout(() => {
+      if (estado !== "espera" || S.fim) return;
+      estado = "vale"; btn.textContent = "#FIKAADIKA!"; btn.classList.add("aceso"); SFX.tocar("clink");
+      tApaga = setTimeout(() => fim(false, L.tarde), janela);
+    }, 1200 + Math.random() * 2300);
+    btn.addEventListener("pointerdown", ev => {
+      ev.preventDefault();
+      if (estado === "espera") fim(false, L.cedo);
+      else if (estado === "vale") fim(true);
+    });
+  }
+
+  /* Aposta do Israel: o Noleto vai curtir o próximo item? Resolve no próximo garçom. */
+  function eventoAposta() {
+    S.flags.aposta = true;
+    const A = APOSTA_ISRAEL;
+    SFX.tocar("whoosh");
+    convFala("israel", "Bora apostar, {nome}?", true);
+    falar("Que é que vocês tão cochichando aí?");
+    painel(`
+      <p class="painel-titulo">${esc(A.titulo)}</p>
+      <p class="painel-texto">${esc(comNome(A.texto))}</p>
+      <div class="opcoes">
+        <button class="opcao" data-p="sim"><span class="op-ico">👍</span><span>Apostar que ele VAI curtir</span></button>
+        <button class="opcao" data-p="nao"><span class="op-ico">👎</span><span>Apostar que NÃO vai curtir</span></button>
+        <button class="opcao" data-p=""><span class="op-ico">🙅</span><span>Não apostar</span></button>
+      </div>`);
+    document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
+      SFX.tocar("clink");
+      const p = b.dataset.p;
+      if (!p) return resultado({ deltas: [], fala: "Tu é prudente, hein {nome}." });
+      S.aposta = p;
+      resultado({ titulo: "🎲 Aposta feita!", texto: "O resultado sai quando o garçom passar.", deltas: [], fala: "Apostando em mim? Rapaz..." });
+    });
+  }
+  function resolverAposta(item) {
+    const curtiu = item.nol > 0, ganhou = (S.aposta === "sim") === curtiu;
+    S.aposta = null;
+    const d = aplicar(ganhou ? { sat: 6, pts: 100 } : { sat: -3 }, "eventos");
+    convFala("israel", comNome(ganhou ? APOSTA_ISRAEL.ganhou : APOSTA_ISRAEL.perdeu), true);
+    toast(`🎲 Aposta: o Noleto ${curtiu ? "curte" : "não curte"} ${item.nome}. Você ${ganhou ? "GANHOU" : "perdeu"}! ${chipsTexto(d)}`, ganhou ? "ouro" : "info", 3200);
+    if (ganhou) SFX.tocar("cash");
+  }
+
   function eventoConvidado() {
     S.conv.ultimoTurno = S.turno;
+    const sentado = convSentado();
+    if (sentado && !S.flags.encontro && Math.random() < 0.4) return eventoEncontro();
     // com alguém sentado, só esse convidado puxa eventos; senão, sorteia
-    const cv = S.conv.turnos > 0 ? CONVIDADOS[S.conv.atual] : rnd(Object.values(CONVIDADOS));
+    const cv = sentado || rnd(Object.values(CONVIDADOS));
+    if (cv.id === "jampa" && !S.flags.live && Math.random() < 0.35) return eventoLive();
+    if (cv.id === "israel" && !S.flags.aposta && S.turno < CONFIG.TURNO_ULTIMA - 2 && Math.random() < 0.35) return eventoAposta();
     let ev = null;
     if (S.conv.turnos <= 0 && !S.eventosUsados.has(cv.chegada.id) && Math.random() < 0.6) ev = cv.chegada;
     if (!ev) {
@@ -943,4 +1132,10 @@
 
   ligarBotoes();
   telaTitulo();
+  iniciarPrecarga();
+  registrarServiceWorker();
+  // ?debug: ganchos para testes automatizados
+  if (/[?&]debug\b/.test(location.search))
+    window.NRS = { get S() { return S; }, eventoEncontro, eventoLive, eventoAposta, turnoAssunto, turnoGarcom,
+      sentar: id => { S.conv.atual = id; S.conv.turnos = CONVIDADOS[id].turnosNaMesa; S.conv.falando = null; atualizarConvidado(); } };
 })();

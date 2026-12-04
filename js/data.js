@@ -132,6 +132,28 @@ const CATEGORIAS = {
 
 const ASSUNTOS = [
   // ---- TECNOLOGIA
+  { cat: "tech", t: "Relembrar a era de ouro dos defacements no Zone-H", s: 9,
+    r: "Rapaz, o Zone-H era a vitrine da época! Ficava horas vendo os mirrors. Pura arqueologia da internet.",
+    f: { q: "E tu acompanhava o Zone-H também?", o: [
+      ["Sim! Ficava vendo os mirrors dos defaces", 9, "Outro arqueólogo da internet! Respeito."],
+      ["O que é Zone-H? Uma balada?", -6, "...Balada? Rapaz, tu tem muito a aprender."],
+      ["Só via pelos glenes do Israel", 5, "KKKK o Israel salvava tudo, é verdade."] ] } },
+  { cat: "tech", t: "Perguntar sobre a lenda do grupo hacker Protowave", s: 10,
+    r: "PROTOWAVE! Rapaz, tu sabe das coisas. Essa história é longa, pede mais uma picanha aí.",
+    f: { q: "E qual tua lembrança favorita do Protowave?", o: [
+      ["As index pretas com letra verde neon", 10, "AS INDEX! Estética imortal. Protowave confirmed."],
+      ["A trilha sonora em MIDI tocando no fundo", 9, "Aquele MIDI ainda toca na minha cabeça, visse."],
+      ["Protowave? É marca de protetor solar?", -8, "...Repúdio #FIKAADIKA."] ] } },
+  { cat: "tech", t: "Sugerir defacear o site da churrascaria pra ganhar picanha", s: -10,
+    r: "OXE! Eu sou hacker ÉTICO, rapaz! Deface é crime. Fala baixo que o garçom tá ouvindo." },
+  { cat: "tech", t: "Perguntar a diferença entre pentest e invasão", s: 8,
+    r: "Autorização! Pentest tem contrato, escopo e relatório. Sem isso, é crime. Simples assim." },
+  { cat: "tech", t: "Contar que tua senha é 'picanha123'", s: -7,
+    r: "Rapaz... troca isso AGORA. E liga o 2FA. Tô falando sério." },
+  { cat: "tech", t: "Pedir dicas de segurança da informação pra família", s: 7,
+    r: "Gerenciador de senhas, 2FA e desconfiar de link no zap. Resolve 90% dos problemas da tua tia." },
+  { cat: "tech", t: "Perguntar se ele já achou falha em algum site grande", s: 8,
+    r: "Já reportei umas por bug bounty. Divulgação responsável, visse? Mas os detalhes ficam no NDA." },
   { cat: "tech", t: "Perguntar como ele entrou na área de cybersegurança", s: 8,
     r: "Começou com curiosidade... e um Windows XP cheio de vírus, visse?",
     f: { q: "E tu, já pensou em entrar na área?", o: [
@@ -408,6 +430,10 @@ CONVIDADOS.israel = {
   cameoOi: ["Ô, galera!", "ANDRÉ JAMPA ANIMALIZED!", "ANIMALIZED DIVINIZED!", "Oi, Noleto!"],
   foto: "assets/personagens/israel.jpg",
   turnosNaMesa: 5,
+  // dinâmicas: categoria de assunto que ele curte e reação quando ganha comida
+  curte: "meme", curteTag: "Israel curte",
+  curteFala: ["ISSO! Esse dá glene!", "Esse vira vlene, certeza.", "ANIMALIZED! Puxa mais desse!"],
+  ganhouComida: ["Obrigado, {nome}! Fico mais um pouco então.", "Picanha grátis? Vou ficar até fechar!", "Tu é dos meus, {nome}."],
   chegada: {
     id: "israel_chegada", titulo: "🙋 Olha quem apareceu!", sfx: "whoosh",
     texto: "Israel Zanirati surge do nada na porta da churrascaria, acenando: 'Rodízio sem me chamar, é?'",
@@ -503,6 +529,8 @@ CONVIDADOS.israel = {
     "Rapaz, esse rodízio tá melhor que casamento.",
     "{nome}, tu tá comendo pouco, hein! Frutifica pelo menos.",
     "Noleto, tu já hackeou alguém hoje? Brincadeira, hacker ético, eu sei.",
+    "Noleto, conta pro {nome} a história do Protowave! Tenho o glene salvo.",
+    "Achei um mirror antigo no Zone-H. Vou mandar no grupo, aguardem.",
     "Olha o passador da picanha vindo! Disfarça, disfarça.",
     "Esse garçom tem cara de quem curte clene de idoso.",
     "Eu só vim pela sobremesa, viu? Quero frutificar.",
@@ -521,6 +549,9 @@ CONVIDADOS.israel = {
 CONVIDADOS.jampa = {
   id: "jampa", nome: "André Jampa", apelido: "Jampa", cor: "#ff5fa2",
   foto: "assets/personagens/jampa.jpg", turnosNaMesa: 4,
+  curte: "pe", curteTag: "Jampa curte",
+  curteFala: ["NORDESTE REPRESENTA! #FIKAADIKA", "Isso vai pro vlog! #FIKAADIKA", "UM SALVE PRO NORDESTE!"],
+  ganhouComida: ["Comida de graça no vlog! #FIKAADIKA", "Valeu, {nome}! Fico mais um pouco. POSESEX!", "DIGA SIM À PICANHA! #FIKAADIKA"],
   perk: "Enquanto ele estiver na mesa, o humor do Noleto cai bem mais devagar",
   saudacoes: ["OLÁ OLÁ OLÁ OLÁ OLÁ OLÁ!", "#FIKAADIKA!", "SOU VLOGUEIRO JEQUITI BELEZA!"],
   reacoesNoleto: ["Rapaz... é o André Jampa?!", "Oxe, tem câmera ligada?", "KKKKK o Jampa!"],
@@ -635,6 +666,38 @@ const TITULOS = [
   [4200, "Melhor Amigo do Noleto", "🏆"],
 ];
 
+/* ---------- dinâmicas entre convidados ---------- */
+// Encontro: um convidado está sentado e o outro aparece. {sentado} e {chegou} = apelidos.
+const ENCONTRO_CONVIDADOS = {
+  titulo: "⚡ Israel × Jampa",
+  texto: {
+    israel: "Com o Israel na mesa, André Jampa entra filmando: 'OLÁ OLÁ OLÁ!'. Israel levanta e grita: 'ANDRÉ JAMPA ANIMALIZED!'",
+    jampa: "Com o Jampa na mesa, Israel aparece na porta e grita: 'ANDRÉ JAMPA ANIMALIZED!'. Jampa vira a câmera pra ele: '#FIKAADIKA!'",
+  },
+  opcoes: [
+    { t: "Trocar: {chegou} senta, {sentado} vai circular", troca: true, e: { sat: 4 }, r: "{sentado} sai rindo pra mesa do lado. {chegou} assume a cadeira." },
+    { t: "Pedir um vlene dos dois juntos", e: { sat: 9, en: -3, pts: 80 }, r: "Israel e Jampa gravam o vlene do ano. Noleto chora de rir." },
+    { t: "Deixar os dois discutindo sozinhos", e: { sat: -4 }, r: "A discussão dura 10 minutos. Noleto fica olhando pro celular." },
+  ],
+};
+
+// Live do Jampa: desafio de reflexo
+const LIVE_JAMPA = {
+  titulo: "🔴 AO VIVO com o Jampa",
+  texto: "Jampa abre uma live: 'Quando eu apontar pra você, grita o bordão! Valendo!' Toque no botão assim que ele ficar VERMELHO, nem antes, nem depois.",
+  acertou: ["#FIKAADIKA! Na hora certa! O chat tá explodindo!", "PERFEITO! UM SALVE PRO {nome}! #FIKAADIKA"],
+  cedo: "Você gritou antes da hora. Jampa: 'Repúdio #FIKAADIKA... corta, corta!'",
+  tarde: "Você travou ao vivo. Jampa: 'Ele tá emocionado, galera. #FIKAADIKA'",
+};
+
+// Aposta do Israel: o Noleto vai curtir o próximo item do garçom?
+const APOSTA_ISRAEL = {
+  titulo: "🎲 A aposta do Israel",
+  texto: "Israel cochicha: 'Aposto que o Noleto NÃO vai curtir o próximo espeto. E tu, {nome}?' (sai no próximo garçom)",
+  ganhou: "Israel paga a aposta: 'Tu conhece o Noleto mesmo, hein!'",
+  perdeu: "Israel comemora: 'Ganhei! Tu não conhece teu amigo, {nome}!'",
+};
+
 const CONQUISTAS = [
   { id: "picanha",   nome: "Rei da Picanha",        desc: "Comeu 4+ picanhas",               pts: 200, teste: s => s.cont.picanha >= 4 },
   { id: "quiz",      nome: "Sabichão",              desc: "Acertou 2+ quizzes do Noleto",    pts: 200, teste: s => s.cont.quizOk >= 2 },
@@ -646,6 +709,7 @@ const CONQUISTAS = [
   { id: "lendaria",  nome: "Amizade Lendária",      desc: "Terminou com 90+ de satisfação",  pts: 300, teste: s => s.sat >= 90 && (s.fimTipo === "fechou" || s.fimTipo === "conta") },
   { id: "israel",    nome: "Amigo do Israel",       desc: "Dividiu a mesa com o Israel Zanirati", pts: 150, teste: s => s.cont.mesa.israel >= 1 },
   { id: "fruta",     nome: "Frutificador",          desc: "Frutificou 2+ vezes",                 pts: 150, teste: s => s.cont.fruta >= 2 },
+  { id: "live",      nome: "Estrela da Live",       desc: "Acertou o #FIKAADIKA na live do Jampa", pts: 200, teste: s => s.cont.live >= 1 },
   { id: "jampa",     nome: "Participação no Vlog",  desc: "Dividiu a mesa com o André Jampa",     pts: 150, teste: s => s.cont.mesa.jampa >= 1 },
   { id: "desafio",   nome: "Campeão do Coração",    desc: "Venceu o Desafio do Coração",     pts: 150, teste: s => s.cont.desafio >= 1 },
 ];
