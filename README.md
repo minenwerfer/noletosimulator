@@ -1,0 +1,73 @@
+# Noleto's Rodízio Simulator
+
+Essa pasta abriga o projeto **Noleto's Rodízio Simulator**, um RPG baseado em escolhas que se passa INTEIRAMENTE num rodízio de churrascaria. Na perspectiva do jogador, você é um amigo do **Lucas Noleto**, uma amizade muito especial que você finalmente encontrou pessoalmente, e precisa fazer de tudo pra entretê-lo o máximo possível, acumulando pontos e evitando que um de vocês queira deixar o rodízio mais cedo.
+
+## Sobre o Noleto
+
+Detalhes da personalidade do Noleto que podem influenciar o jogo:
+
+- Gosta de cybersegurança/tecnologia
+- Gosta de Frei Gilson/assuntos católicos
+- Gosta de memes
+- É pernambucano
+- É caseiro
+
+## Mecânicas
+
+- **Escolha das carnes (aceitar/recusar)**: a cada **N turnos**, o garçom passa oferecendo um tipo de carne (carnes comuns em rodízios de churrascaria, como picanha, fraldinha, barrigada, linguiça, etc), bebidas, ou sobremesas. Alimentos são necessários para dar stamina, mas escolher o alimento errado ou comer demais podem fazer você ter um mal-estar e abandonar o rodízio mais cedo, limitando o acúmulo de pontos.
+- **Escolha dos assuntos**: a cada **N turnos**, você precisa escolher um novo assunto para conversar com o Noleto. Dependendo da natureza do assunto, o indicador de satisfação do Noleto pode aumentar ou diminuir.
+
+A partida acaba quando ou você ou o Noleto precisam ou querem encerrar o rodízio. Nesse momento, o scoreboard é mostrado. Essas mecânicas são apenas um direcionamento. Você deve completar a partir daí.
+
+
+## Direcionamento
+
+- Use libs JS, o jogo será servido através de um site estático
+- Use placeholders para os assets do Noleto (serão substituídos por 3 fotos dele), o restante, use imagens disponíveis na internet
+- Use efeitos sonoros obtidos da internet
+- Joga-se usando o mouse ou touch
+- Crie um pequeno storytelling de abertura e de encerramento
+- Com base nas mecânicas sugeridas, elabore um gameplay mais completo. O jogo deve ser simples, divertido, e as partidas não podem ser nem muito longas nem infinitas. Uma partida deve durar não menos que 5 minutos, e não mais que 1 hora (salvo em raros casos).
+
+Esse é um prompt one-shot. Não espere inputs meus. Divida o jogo em tarefas e implemente-as sequencialmente, de modo que não estoure a janela de contexto. Priorize a diversão do jogador. Faça o jogo mais legal possível. A fidelidade visual não é importante.
+
+
+---
+
+## Como rodar
+
+É um site estático, sem build. Sirva a pasta com qualquer servidor HTTP:
+
+```bash
+python3 -m http.server 8000
+# abra http://localhost:8000
+```
+
+(Abrir o `index.html` direto pelo `file://` também funciona na maioria dos navegadores, mas um servidor é mais confiável para o áudio.) Pode publicar a pasta inteira no GitHub Pages, Netlify, etc.
+
+## Fotos do Noleto
+
+Coloque as 3 fotos em `assets/noleto/` com estes nomes (aceita `.jpg`, `.jpeg`, `.png` ou `.webp`):
+
+| Arquivo | Quando aparece |
+|---|---|
+| `feliz.jpg` | satisfação ≥ 65 |
+| `neutro.jpg` | satisfação entre 35 e 64 |
+| `bravo.jpg` | satisfação < 35 / quando ele vai embora |
+
+Enquanto elas não existirem, o jogo usa os placeholders `placeholder-*.svg`. Os 404 no console são só o jogo procurando as fotos.
+
+## Como jogar (resumo)
+
+- **19:00 às 23:00**: cada turno são 6 minutos (40 turnos, ~6 a 12 min de partida).
+- **Garçom**: aceitar (⚡ energia, mas enche 🍖 a barriga e pode dar 🤢 enjoo), recusar ou **servir o Noleto**. Cortes nobres têm o minigame da faca.
+- **Assuntos**: 10 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas. A cada partida ele chega numa *vibe* diferente (×1,5).
+- **Ficha verde/vermelha**: controla se os garçons passam.
+- **Eventos**: quizzes, Desafio do Coração, Wi-Fi aberto, mainha ligando...
+- **Convidados surpresa**: **Israel Zanirati** (especialista em glenes e vlenes; sentado à mesa, assuntos de *Clenes* valem ×1,5) e **André Jampa** (vlogueiro #FIKAADIKA; sentado à mesa, conversa e eventos rendem ×1,3 de pontos). Eles passam pela mesa, puxam eventos e podem sentar por alguns turnos, o que também segura o clima.
+- **Música**: bossa nova durante a partida, samba no menu e no final. Os botões 🎵 (música) e 🔊 (efeitos) ficam no topo.
+
+Os textos dos convidados e dos assuntos de clenes, drenes, frenes, glenes (GIFs) e vlenes (vídeos) ficam em `js/data.js` (`CONVIDADOS`, `ASSUNTOS`) e podem ser editados à vontade.
+- Ganha quem chega ao fechamento (ou pede a conta a partir das 21:00) com o Noleto feliz. Há conquistas e ranking local.
+
+Detalhes de design e balanceamento em [`DESIGN.md`](DESIGN.md). Créditos dos assets em [`CREDITS.md`](CREDITS.md).

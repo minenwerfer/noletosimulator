@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#2a120b">
+  <title>Noleto's Rodízio Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/emoji/1f969.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== TÍTULO ===== -->
+  <section id="tela-titulo" class="tela ativa">
+    <button class="btn-icone btn-musica btn-musica-titulo" aria-label="Música">🎵</button>
+    <div class="titulo-espetos">🍢🥩🍢</div>
+    <h1 class="logo">Noleto's<br><span>Rodízio</span><br>Simulator</h1>
+    <p class="subtitulo">Um RPG de escolhas dentro de uma churrascaria</p>
+    <div class="titulo-foto"><img id="foto-titulo" alt="Lucas Noleto"></div>
+    <label class="campo-nome">Seu nome
+      <input id="input-nome" maxlength="16" placeholder="Amigo" autocomplete="off">
+    </label>
+    <button id="btn-jogar" class="btn btn-grande">🔥 Começar o rodízio</button>
+    <button id="btn-pular-intro" class="btn btn-link">Pular história</button>
+    <div id="recordes-titulo" class="recordes"></div>
+  </section>
+
+  <!-- ===== HISTÓRIA (abertura / encerramento) ===== -->
+  <section id="tela-historia" class="tela">
+    <div class="historia-caixa">
+      <div id="historia-emoji" class="historia-emoji">💬</div>
+      <p id="historia-texto" class="historia-texto"></p>
+      <div id="historia-pontos" class="historia-pontos"></div>
+    </div>
+    <div class="historia-acoes">
+      <button id="btn-historia-pular" class="btn btn-link">Pular</button>
+      <button id="btn-historia-prox" class="btn">Continuar ▶</button>
+    </div>
+  </section>
+
+  <!-- ===== JOGO ===== -->
+  <section id="tela-jogo" class="tela">
+    <header class="hud">
+      <div class="hud-topo">
+        <div class="relogio">🕖 <span id="hud-hora">19:00</span></div>
+        <div class="pontos">⭐ <span id="hud-pontos">0</span></div>
+        <div class="combo" id="hud-combo" title="Combo de conversa">×1</div>
+        <button class="btn-icone btn-musica" aria-label="Música">🎵</button>
+        <button id="btn-mudo" class="btn-icone" aria-label="Efeitos sonoros">🔊</button>
+      </div>
+      <div class="progresso-noite"><div id="hud-noite"></div></div>
+      <div class="barras">
+        <div class="barra barra-sat" data-k="sat"><span class="barra-ico">😊</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">60</span></div>
+        <div class="barra barra-en" data-k="en"><span class="barra-ico">⚡</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">70</span></div>
+        <div class="barra barra-bar" data-k="bar"><span class="barra-ico">🍖</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">0</span></div>
+        <div class="barra barra-enj" data-k="enj"><span class="barra-ico">🤢</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">0</span></div>
+      </div>
+      <div class="legenda-barras">
+        <span>😊 Noleto</span><span>⚡ Energia</span><span>🍖 Barriga</span><span>🤢 Enjoo</span>
+      </div>
+    </header>
+
+    <div class="cena" id="cena">
+      <div class="noleto">
+        <div class="noleto-foto-wrap" id="noleto-wrap">
+          <img id="noleto-foto" alt="Noleto">
+          <div class="noleto-fome" id="noleto-fome" title="Fome do Noleto">🍽️</div>
+        </div>
+        <div class="noleto-nome">Lucas Noleto</div>
+      </div>
+      <div class="balao" id="balao"><p id="balao-texto">...</p></div>
+      <div class="israel escondido" id="convidado">
+        <img id="conv-foto" src="assets/personagens/israel.jpg" alt="">
+        <span class="israel-turnos" id="conv-turnos"></span>
+        <div class="israel-nome" id="conv-nome"></div>
+        <div class="israel-balao" id="conv-balao"></div>
+      </div>
+    </div>
+
+    <div class="mesa">
+      <div class="prato" id="prato" title="Seu prato"></div>
+      <div class="mesa-botoes">
+        <button id="btn-ficha" class="ficha verde" title="Ficha verde: garçons passam. Vermelha: pausa.">
+          <span class="ficha-disco"></span><span class="ficha-txt">Ficha<br><b>VERDE</b></span>
+        </button>
+        <button id="btn-conta" class="btn btn-pequeno" disabled>🧾 Pedir a conta</button>
+      </div>
+    </div>
+
+    <div class="painel" id="painel"></div>
+    <div id="flutuantes"></div>
+    <div id="toast" class="toast"></div>
+  </section>
+
+  <!-- ===== FIM / PLACAR ===== -->
+  <section id="tela-fim" class="tela">
+    <h2 id="fim-titulo" class="fim-titulo">Fim</h2>
+    <div class="fim-foto"><img id="fim-foto" alt="Noleto"></div>
+    <div id="fim-rank" class="fim-rank"></div>
+    <div class="placar" id="placar"></div>
+    <div class="conquistas" id="fim-conquistas"></div>
+    <div class="recordes" id="fim-recordes"></div>
+    <div class="fim-acoes">
+      <button id="btn-denovo" class="btn btn-grande">🔁 Jogar de novo</button>
+      <button id="btn-menu" class="btn btn-link">Menu</button>
+    </div>
+  </section>
+
+  <div id="modal" class="modal escondido">
+    <div class="modal-caixa">
+      <p id="modal-texto"></p>
+      <div class="modal-acoes">
+        <button id="modal-nao" class="btn btn-sec">Não</button>
+        <button id="modal-sim" class="btn">Sim</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/howler.min.js"></script>
+<script src="vendor/confetti.browser.min.js"></script>
+<script src="vendor/twemoji.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
