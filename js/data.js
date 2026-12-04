@@ -16,7 +16,7 @@ const CONFIG = {
   TURNOS: 40,           // 19:00 -> 23:00
   MIN_POR_TURNO: 6,
   HORA_INICIO: 19 * 60,
-  TEMPO_ASSUNTO: 10,    // segundos para escolher um assunto
+  TEMPO_ASSUNTO: 8,    // segundos para escolher um assunto
   TURNO_CONTA: 20,      // a partir de quando dá pra pedir a conta
   TURNO_SOBREMESA: 28,
   TURNO_ULTIMA: 36,

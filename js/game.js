@@ -64,7 +64,7 @@
 
   function novoEstado(nome) {
     return {
-      nome, turno: 0, sat: 50, en: 70, bar: 5, pts: 0,
+      nome, turno: 0, sat: 40, en: 70, bar: 5, pts: 0,
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
       cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, mesa: { israel: 0, jampa: 0 } },
@@ -116,7 +116,7 @@
   }
 
   function atualizarPrato() {
-    $("prato").innerHTML = S.prato.slice(-10).map(src => `<img class="prato-item" src="${src}" alt="">`).join("");
+    $("prato").innerHTML = S.prato.slice(-7).map(src => `<img class="prato-item" src="${src}" alt="">`).join("");
   }
 
   /* ---------------- fala do Noleto (typewriter) ---------------- */
@@ -315,9 +315,9 @@
     if (S.fim) return;
     pararTimer();
     S.en = clamp(S.en - 3);
-    S.bar = clamp(S.bar - 2);
+    S.bar = clamp(S.bar - 1.5);
     const naMesa = S.conv.turnos > 0;
-    S.sat = clamp(S.sat - (2 + Math.floor(S.turno / 10)) + (naMesa ? 2 : 0));
+    S.sat = clamp(S.sat - (3 + Math.floor(S.turno / 7)) + (naMesa ? 2 : 0));
     if (naMesa && --S.conv.turnos === 0) convidadoVaiEmbora();
     else if (naMesa) atualizarConvidado();
     S.pts += 5; S.det.sobrev += 5;
@@ -362,7 +362,7 @@
       ${cansado ? `<p class="painel-texto" style="color:#ff9c94">😵 Você tá sem energia: menos ideias de assunto...</p>` : ""}
       <div class="opcoes">${html}</div>`);
     iniciarTimer($("timer-fill"), CONFIG.TEMPO_ASSUNTO, () => {
-      const d = aplicar({ sat: -10 });
+      const d = aplicar({ sat: -12 });
       resultado({ titulo: "🦗 Silêncio constrangedor...", texto: "Vocês ficam olhando pro espeto passando. Ninguém fala nada.", deltas: d, sfx: "trombone", fala: "...", repudio: true });
     });
     document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
@@ -609,7 +609,7 @@
           const d = aplicar({ sat: 10, pts: 100 });
           resultado({ titulo: "✅ Acertou!", deltas: d, fala: rnd(["Noleto confirmed! ✅", "ISSO! Tu é dos meus!", "Rapaz, tu sabe das coisas!", "Massa demais! Acertou!"]) });
         } else {
-          const d = aplicar({ sat: -3 });
+          const d = aplicar({ sat: -6 });
           resultado({ titulo: escolha === null ? "⌛ Tempo esgotado!" : "❌ Errou!", texto: `A resposta era: <b>${esc(certa)}</b>`, deltas: d,
             fala: rnd(["Errou, mas tá perdoado. Dessa vez.", "Oxe! Era fácil, rapaz!", "Vou te mandar um material de estudo depois."]) });
         }

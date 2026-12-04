@@ -5,16 +5,18 @@ Poucas regras, todas visíveis. Três indicadores com nome escrito, e todo resul
 
 ## Loop
 - 19:00 → 23:00; cada turno = 6 min; 40 turnos. A partida sempre termina.
-- **Turnos pares**: assunto (3 opções, 10 s; se acabar o tempo, silêncio constrangedor: −10 de humor).
+- **Turnos pares**: assunto (3 opções, 8 s; se acabar o tempo, silêncio constrangedor: −12 de humor).
 - **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (~20%, com intervalo de 5 turnos).
-- Fim de cada turno: energia −3, barriga −2, humor −(2 + turno/10). Com um convidado sentado, o humor cai 2 a menos.
+- Fim de cada turno: energia −3, barriga −1,5, humor −(3 + turno/7). Com um convidado sentado, o humor cai 2 a menos.
 
 ## Indicadores
 | Indicador | Sobe | Desce | Fim |
 |---|---|---|---|
-| 😊 Humor do Noleto (começa em 50) | assuntos/respostas boas, servir item que ele gosta, eventos | tempo, escolhas ruins | 0 → ele vai embora |
+| 😊 Humor do Noleto (começa em 40) | assuntos/respostas boas, servir item que ele gosta, eventos | tempo, escolhas ruins | 0 → ele vai embora |
 | ⚡ Energia (começa em 70) | comer | tempo, −2 por assunto | 0 → você apaga |
 | 🍖 Barriga (começa em 5) | comer | tempo, água com gás, abacaxi | 100 → você passa mal |
+
+Errar um quiz: −6 de humor.
 
 ## Garçom
 - **Aceitar**: só afeta você (energia + barriga).
@@ -29,3 +31,6 @@ Assunto: 10 × humor ganho. Comida: valor do item. Eventos: valor indicado. Mais
 
 ## Removido na simplificação
 Enjoo (virou barriga), fome escondida do Noleto, ficha verde/vermelha, combo, vibe da noite, penalidade de repetição, língua solta da caipirinha e bônus específicos dos convidados.
+
+## Dificuldade (testada com bots)
+Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 70, servir o que ele gosta) vence ~40% das partidas. Quem joga às cegas quase nunca chega às 23h.

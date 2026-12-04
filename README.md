@@ -69,7 +69,7 @@ São só **3 indicadores**:
 
 - **19:00 às 23:00**: cada turno são 6 minutos (40 turnos).
 - **Garçom**: ✅ aceitar (você ganha energia, mas enche a barriga), ❌ recusar ou 🤲 servir o Noleto (sobe o humor dele, se ele gostar do item). Cortes nobres têm o minigame da faca.
-- **Assuntos**: 10 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas.
+- **Assuntos**: 8 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas.
 - **Eventos**: quizzes, Desafio do Coração, Wi-Fi aberto, mainha ligando...
 - **Convidados surpresa**: **Israel Zanirati** (especialista em glenes e vlenes) e **André Jampa** (vlogueiro #FIKAADIKA) passam pela mesa e puxam eventos. Se você convidar, eles sentam por alguns turnos, e o humor do Noleto cai bem mais devagar.
 - **Música**: bossa nova durante a partida, samba no menu e no final. Os botões 🎵 (música) e 🔊 (efeitos) ficam no topo.

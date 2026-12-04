@@ -49,6 +49,7 @@ Todos os arquivos vêm do [Wikimedia Commons](https://commons.wikimedia.org/). A
 | `assets/img/cocada.jpg` | Mysticgabian | CC0 | [Cocada amarela.jpg](https://commons.wikimedia.org/wiki/File:Cocada_amarela.jpg) |
 | `assets/img/abacaxi.jpg` | A Healthier Michigan from Detroit, United States | CC BY-SA 2.0 | [Grilled Pineapple with Rum Sauce and Frozen Vanilla Yogurt (34046929653).jpg](https://commons.wikimedia.org/wiki/File:Grilled_Pineapple_with_Rum_Sauce_and_Frozen_Vanilla_Yogurt_(34046929653).jpg) |
 | `assets/img/cupim.jpg` | Christian Benseler | CC BY 2.0 | [Picanha (14759358544).jpg](https://commons.wikimedia.org/wiki/File:Picanha_(14759358544).jpg) |
+| `assets/img/bg-churrascaria.jpg` (fundo) | Zosomm90 | CC BY-SA 4.0 | [Rodizio Grill Gaucho serving Top Sirloin.png](https://commons.wikimedia.org/wiki/File:Rodizio_Grill_Gaucho_serving_Top_Sirloin.png) |
 | `assets/music/bossa.mp3` | Kevin MacLeod | CC BY 3.0 | [Casa Bossa Nova (ISRC USUAN1600012).mp3](https://commons.wikimedia.org/wiki/File:Casa_Bossa_Nova_(ISRC_USUAN1600012).mp3) |
 | `assets/music/samba.mp3` | Jason Shaw (Audionautix.com) | CC BY 3.0 | [Audionautix-com-ccby-sidewayssamba.mp3](https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-sidewayssamba.mp3) |
 

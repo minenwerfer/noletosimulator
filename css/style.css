@@ -9,7 +9,12 @@
 html, body { margin: 0; height: 100%; }
 body {
   font-family: "Nunito", system-ui, sans-serif; color: var(--creme);
-  background: radial-gradient(ellipse at top, #6b2a14 0%, var(--bg1) 70%) fixed;
+  background-color: var(--bg1);
+  background-image: radial-gradient(ellipse at top, rgba(107,42,20,.55) 0%, rgba(42,18,11,.8) 70%),
+                    url("../assets/img/bg-churrascaria.jpg");
+  background-size: cover, cover;
+  background-position: center, center top;
+  background-attachment: fixed, fixed;
   overflow: hidden; user-select: none; -webkit-user-select: none;
 }
 #app { position: relative; max-width: 520px; height: 100dvh; margin: 0 auto; overflow: hidden; }
@@ -108,9 +113,9 @@ img { display: block; }
 
 /* ---------- Mesa ---------- */
 .mesa { display: flex; align-items: center; gap: 8px; background: repeating-linear-gradient(90deg, var(--madeira) 0 38px, var(--madeira2) 38px 40px); border-radius: 12px; padding: 6px 8px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.3); }
-.prato { flex: 1; height: 40px; border-radius: 22px; background: radial-gradient(circle, #fff 55%, #ddd 56%, #eee 70%); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; padding: 0 10px; white-space: nowrap; color: #999; }
-.prato:empty::after { content: "prato vazio"; font-size: .75rem; }
-.prato-item { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); margin: 0 -5px; animation: cai .4s ease; flex-shrink: 0; }
+.prato { flex: 1; height: 62px; border-radius: 32px; background: radial-gradient(circle, #fff 55%, #ddd 56%, #eee 70%); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; padding: 0 10px; white-space: nowrap; color: #999; }
+.prato:empty::after { content: "prato vazio"; font-size: .85rem; }
+.prato-item { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,.45); margin: 0 -9px; animation: cai .4s ease; flex-shrink: 0; }
 @keyframes cai { from { transform: translateY(-30px); opacity: 0; } }
 .mesa-botoes { display: flex; align-items: center; gap: 6px; }
 .ficha { display: flex; align-items: center; gap: 4px; border: none; background: rgba(0,0,0,.35); border-radius: 22px; padding: 4px 8px 4px 4px; cursor: pointer; color: #fff; font-size: .62rem; line-height: 1.05; text-align: left; }
