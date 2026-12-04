@@ -125,7 +125,7 @@
   /* ---------------- HUD ---------------- */
   function hora(turno) {
     const m = CONFIG.HORA_INICIO + Math.min(turno, CONFIG.TURNOS) * CONFIG.MIN_POR_TURNO;
-    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   }
   function humorDe(sat) { return sat >= 65 ? "feliz" : sat >= 35 ? "neutro" : "bravo"; }
 
@@ -361,7 +361,7 @@
 
     if (S.turno === CONFIG.TURNO_CONTA) toast("🧾 Já dá pra pedir a conta, se quiser sair por cima.", "info", 2600);
     if (S.turno === CONFIG.TURNO_SOBREMESA) toast("🍮 As sobremesas começaram a circular!", "info");
-    if (S.turno === CONFIG.TURNO_ULTIMA) toast("🔔 Última rodada de carnes! O restaurante fecha às 23h.", "info", 2600);
+    if (S.turno === CONFIG.TURNO_ULTIMA) toast("🔔 Última rodada de carnes! O restaurante fecha à meia-noite.", "info", 2600);
 
 
     if (S.turno === 1) return turnoGarcom();
@@ -375,10 +375,11 @@
   function fimDeTurno() {
     if (S.fim) return;
     pararTimer();
-    S.en = clamp(S.en - 3);
+    S.en = clamp(S.en - 135 / CONFIG.TURNOS);   // ~135 de energia gasta na noite toda (−2,7/turno)
     S.bar = clamp(S.bar - 1.5);
     const naMesa = S.conv.turnos > 0;
-    S.sat = clamp(S.sat - (3 + Math.floor(S.turno / 7)) + (naMesa ? 2 : 0));
+    // a queda acelera ao longo da noite (até −8 no fim), independente do nº de turnos
+    S.sat = clamp(S.sat - (3 + Math.floor((S.turno / CONFIG.TURNOS) * 40 / 7)) + (naMesa ? 2 : 0));
     if (naMesa && --S.conv.turnos === 0) convidadoVaiEmbora();
     else if (naMesa) atualizarConvidado();
     S.pts += 5; S.det.sobrev += 5;
@@ -960,7 +961,13 @@
     S.travado = true;
     atualizarHUD();
     const vitoria = tipo === "fechou" || tipo === "conta";
-    const fin = FINAIS[tipo];
+    // final especial (primeiro que bater) no lugar do comum
+    const esp = FINAIS_ESPECIAIS.find(f => f.tipos.includes(tipo) && f.cond(S));
+    const fin = esp ? { ...FINAIS[tipo], titulo: esp.titulo, sfx: esp.sfx, texto: esp.texto } : FINAIS[tipo];
+    const finalId = esp ? esp.id : tipo;
+    const descobertos = lerFinais();
+    const finalNovo = !descobertos.includes(finalId);
+    if (finalNovo) { descobertos.push(finalId); localStorage.setItem("nrs_finais", JSON.stringify(descobertos)); }
     painel(`<div class="resultado"><p class="painel-titulo" style="justify-content:center">${fin.titulo}</p></div>`);
     let linhas = fin.texto;
     if (!linhas) linhas = S.sat >= 70 ? fin.alto : S.sat >= 40 ? fin.medio : fin.baixo;
@@ -971,27 +978,33 @@
     else bonus.push(["Satisfação final (metade)", S.sat * 5]);
     if (tipo === "fechou") bonus.push(["Aguentou até o fechamento", 500]);
     if (tipo === "conta") bonus.push(["Saída elegante", Math.round(250 * S.turno / CONFIG.TURNOS)]);
+    if (finalNovo && esp) bonus.push(["Final novo descoberto!", BONUS_FINAL_NOVO]);
     const conquistas = CONQUISTAS.filter(c => c.teste(S));
     const totalBase = S.pts;
     const totalBonus = bonus.reduce((s, b) => s + b[1], 0) + conquistas.reduce((s, c) => s + c.pts, 0);
     const total = Math.round(totalBase + totalBonus);
 
-    const humorFinal = tipo === "noleto" ? "bravo" : vitoria ? humorDe(S.sat) : "neutro";
+    const humorFinal = (esp && esp.humor) || (tipo === "noleto" ? "bravo" : vitoria ? humorDe(S.sat) : "neutro");
     const slides = linhas.map((t, i) => ({ texto: t, foto: i === linhas.length - 1 ? humorFinal : null, emoji: fin.titulo.split(" ")[0] }));
     SFX.tocar(fin.sfx);
     setTimeout(() => {
-      mostrarHistoria(slides, () => telaFinal({ fin, total, bonus, conquistas, humorFinal, vitoria }));
+      mostrarHistoria(slides, () => telaFinal({ fin, total, bonus, conquistas, humorFinal, vitoria, finalNovo, nDescobertos: descobertos.length }));
     }, 900);
   }
 
-  function telaFinal({ fin, total, bonus, conquistas, humorFinal, vitoria }) {
+  function telaFinal({ fin, total, bonus, conquistas, humorFinal, vitoria, finalNovo, nDescobertos }) {
     mostrarTela("tela-fim");
     SFX.musica("samba");
     $("fim-titulo").textContent = fin.titulo;
     porFoto($("fim-foto"), humorFinal);
     let titulo = TITULOS[0];
     for (const t of TITULOS) if (total >= t[0]) titulo = t;
-    $("fim-rank").innerHTML = `<span class="grande">${total.toLocaleString("pt-BR")}</span>${titulo[2]} ${esc(titulo[1])}`;
+    const nivel = TITULOS.indexOf(titulo), prox = TITULOS[nivel + 1];
+    const totalFinais = Object.keys(FINAIS).filter(k => k !== "enjoo").length + FINAIS_ESPECIAIS.length;
+    $("fim-rank").innerHTML = `<span class="grande">${total.toLocaleString("pt-BR")}</span>${titulo[2]} ${esc(titulo[1])}
+      <span class="fim-frase">${esc(titulo[3])}</span>
+      <span class="fim-prox">Nível ${nivel + 1}/${TITULOS.length}${prox ? ` · próximo: ${prox[2]} ${esc(prox[1])} em ${(prox[0] - total).toLocaleString("pt-BR")}` : " · nível máximo!"}</span>
+      <span class="fim-finais">${finalNovo ? "🆕 Final novo! " : ""}📖 Finais descobertos: ${Math.min(nDescobertos, totalFinais)} de ${totalFinais}</span>`;
     const linhas = [
       ["⏰ Saída", `${hora(S.turno)}`],
       ["💬 Conversa", Math.round(S.det.assuntos)],
@@ -1019,6 +1032,7 @@
   }
 
   /* ---------------- recordes ---------------- */
+  function lerFinais() { try { return JSON.parse(localStorage.getItem("nrs_finais")) || []; } catch { return []; } }
   function lerRecordes() { try { return JSON.parse(localStorage.getItem("nrs_recordes")) || []; } catch { return []; } }
   function salvarRecorde(r) {
     r.id = Date.now();
@@ -1097,7 +1111,7 @@
       <div class="cj-linha"><b>😊 Humor do Noleto</b><span>Cai com o tempo. Suba escolhendo bons assuntos e servindo comida pra ele. <em>Se zerar, ele vai embora.</em></span></div>
       <div class="cj-linha"><b>⚡ Sua energia</b><span>Cai com o tempo e quando você conversa. Coma pra recuperar. <em>Se zerar, você apaga.</em></span></div>
       <div class="cj-linha"><b>🍖 Sua barriga</b><span>Enche quando você come e esvazia aos poucos. <em>Se chegar a 100, você passa mal.</em></span></div>
-      <p class="painel-texto">🎯 Aguente até o restaurante fechar, às 23h, com o Noleto feliz.</p>
+      <p class="painel-texto">🎯 Aguente até o restaurante fechar, à meia-noite, com o Noleto feliz.</p>
       <button class="btn continuar" id="btn-comecar">Bora! ▶</button></div>`);
     $("btn-comecar").onclick = ev => { ev.currentTarget.disabled = true; SFX.tocar("clink"); proximoTurno(); };
   }

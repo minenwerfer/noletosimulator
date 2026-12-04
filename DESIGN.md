@@ -4,10 +4,10 @@
 Poucas regras, todas visíveis. Três indicadores com nome escrito, e todo resultado mostra exatamente o que mudou ("😊 Noleto +8", "🍖 Barriga +13").
 
 ## Loop
-- 19:00 → 23:00; cada turno = 6 min; 40 turnos. A partida sempre termina.
+- 19:00 → 00:00; cada turno = 6 min; 50 turnos. A partida sempre termina.
 - **Turnos pares**: assunto (3 opções, 8 s; se acabar o tempo, silêncio constrangedor: −12 de humor).
 - **Turnos ímpares**: garçom, ou evento aleatório (~33%), ou evento de convidado (~35%, com intervalo de 3 turnos).
-- Fim de cada turno: energia −3, barriga −1,5, humor −(3 + turno/7). Com um convidado sentado, o humor cai 2 a menos.
+- Fim de cada turno: energia −2,7 (135 na noite toda), barriga −1,5, humor −(3 + progresso da noite × 5, até −8). Com um convidado sentado, o humor cai 2 a menos.
 
 ## Indicadores
 | Indicador | Sobe | Desce | Fim |
@@ -25,7 +25,7 @@ Errar um quiz: −6 de humor.
 - **Recusar**: nada (exceto recusar a Picanha Dourada, que irrita o Noleto).
 - O comentário do Noleto quando o item chega dá a dica do que ele gosta.
 - Cortes nobres: minigame da faca (zona verde: ×1,5 de energia e pontos).
-- Sobremesas a partir das 21:48; última rodada de carnes às 22:36.
+- Sobremesas a partir das 22:36; última rodada de carnes às 23:36.
 
 ## Pontos
 Assunto: 10 × humor ganho. Comida: valor do item. Eventos: valor indicado. Mais 5 por turno, humor final × 10, +500 por chegar ao fechamento, e conquistas.
@@ -34,7 +34,7 @@ Assunto: 10 × humor ganho. Comida: valor do item. Eventos: valor indicado. Mais
 Enjoo (virou barriga), fome escondida do Noleto, ficha verde/vermelha, combo, vibe da noite, penalidade de repetição, língua solta da caipirinha e bônus específicos dos convidados.
 
 ## Dificuldade (testada com bots)
-Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 70, servir o que ele gosta) vence ~40% das partidas. Quem joga às cegas quase nunca chega às 23h.
+Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 70, servir o que ele gosta) vence ~40% das partidas. Quem joga às cegas quase nunca chega à meia-noite.
 
 ## Convidados
 Sentado: humor cai 2 a menos por turno. Assunto da categoria favorita dele (Israel: Clenes; Jampa: Pernambuco) com valor positivo: +4 de humor e +40 pontos.
@@ -42,3 +42,7 @@ Eventos especiais (1× por partida cada): encontro Israel × Jampa (40% se algu�
 
 ## Cenas em cadeia
 Uma opção de evento pode ter `seguir: "id"` (cenas em `CADEIAS`, em data.js): mostra a reação, acumula os efeitos e abre a próxima escolha; o resultado aparece só no fim e tudo conta como um turno. Usado em: batalha de clenes (3 rodadas), Tribunal dos Glenes, pães de alho do Israel e entrevista no vlog do Jampa.
+
+## Títulos e finais
+12 títulos de 0 a 7.600 pts (`TITULOS` em data.js), cada um com uma frase; a tela final mostra o nível e quanto falta pro próximo.
+Finais especiais (`FINAIS_ESPECIAIS`) substituem o final comum quando a condição bate: convite impossível (humor ≥ 90 à meia-noite), saída com Israel/Jampa na mesa, estômago de titânio, noite dourada, grande frutificador, opsec de respeito, por um fio, saída à francesa, e variações das derrotas. Cada final novo dá +200 e entra na coleção (`nrs_finais` no localStorage): "Finais descobertos: X de 17".

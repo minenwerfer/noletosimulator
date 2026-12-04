@@ -13,13 +13,13 @@ const NOLETO_FOTOS = {
 };
 
 const CONFIG = {
-  TURNOS: 40,           // 19:00 -> 23:00
+  TURNOS: 50,           // 19:00 -> 00:00
   MIN_POR_TURNO: 6,
   HORA_INICIO: 19 * 60,
   TEMPO_ASSUNTO: 8,    // segundos para escolher um assunto
-  TURNO_CONTA: 20,      // a partir de quando dá pra pedir a conta
-  TURNO_SOBREMESA: 28,
-  TURNO_ULTIMA: 36,
+  TURNO_CONTA: 25,      // a partir de quando dá pra pedir a conta
+  TURNO_SOBREMESA: 36,
+  TURNO_ULTIMA: 46,
 };
 
 /* ---------- Cardápio ----------
@@ -782,7 +782,7 @@ const HISTORIA_ABERTURA = [
   { emoji: "📍", texto: "Hoje, finalmente, você vai conhecer o Lucas Noleto pessoalmente." },
   { emoji: "🔥", texto: "O lugar escolhido? Uma churrascaria rodízio. Carne infinita. Conversa infinita. ...Ou quase." },
   { emoji: "🛋️", texto: "O Noleto é caseiro. Se a conversa ficar chata, ele vai lembrar do sofá. E se você comer demais, quem vai embora é você." },
-  { emoji: "⏰", texto: "Missão: manter o Noleto entretido, comer com sabedoria e aguentar firme até o restaurante fechar, às 23h." },
+  { emoji: "⏰", texto: "Missão: manter o Noleto entretido, comer com sabedoria e aguentar firme até o restaurante fechar, à meia-noite." },
 ];
 
 const VIBES = {
@@ -797,9 +797,9 @@ const FINAIS = {
   fechou: {
     titulo: "🌙 O restaurante fechou!",
     sfx: "applause",
-    alto: ["As luzes começam a apagar. Vocês são os últimos a sair.", "Na porta, Noleto te dá um abraço apertado.", "\"Rapaz, foi massa demais. Mas olha... da próxima é lá em casa, visse?\""],
+    alto: ["Meia-noite. As luzes começam a apagar. Vocês são os últimos a sair.", "Na porta, Noleto te dá um abraço apertado.", "\"Rapaz, foi massa demais. Mas olha... da próxima é lá em casa, visse?\""],
     medio: ["O garçom começa a empilhar as cadeiras.", "Noleto se despede com um abraço meio desajeitado.", "\"Foi bom, viu? A gente se fala no Discord.\""],
-    baixo: ["O restaurante fecha. Noleto já tava com o Uber chamado desde as 22h.", "\"Valeu pelo rodízio... a gente marca outro. Algum dia.\""],
+    baixo: ["O restaurante fecha. Noleto já tava com o Uber chamado desde as 23h.", "\"Valeu pelo rodízio... a gente marca outro. Algum dia.\""],
   },
   conta: {
     titulo: "🧾 A conta, por favor!",
@@ -830,12 +830,63 @@ const FINAIS = {
   },
 };
 
+// [pontos mínimos, título, emoji, frase]
 const TITULOS = [
-  [0,    "Desconhecido do Twitter", "🥲"],
-  [1000, "Colega de Discord", "🙂"],
-  [2000, "Amigo de Verdade", "😄"],
-  [3000, "Parça de Rodízio", "🤩"],
-  [4200, "Melhor Amigo do Noleto", "🏆"],
+  [0,    "Desconhecido do Twitter",  "🥲", "Noleto ainda tá tentando lembrar de onde te conhece."],
+  [600,  "Seguidor Silencioso",      "👀", "Você curte tudo, mas nunca comenta."],
+  [1200, "Colega de Discord",        "🙂", "Call de vez em quando, sempre mutado."],
+  [1800, "Membro do Grupo do Zap",   "📱", "Finalmente adicionado. Agora aguenta os 300 glenes por dia."],
+  [2500, "Amigo de Verdade",         "😄", "Já recebe áudio de 7 minutos. É oficial."],
+  [3200, "Parça de Rodízio",         "🤩", "O garçom já sabe teu nome e teu ponto da carne."],
+  [3900, "Curador de Clenes",        "😂", "Teus glenes têm a curadoria aprovada pelo Israel."],
+  [4600, "Cúmplice do Pão de Alho",  "🥖", "Israel confia em você pras missões mais delicadas."],
+  [5300, "Melhor Amigo do Noleto",   "🏆", "Ele te liga. Por voz. Voluntariamente."],
+  [6000, "Irmão de Outra Mãe",       "🫂", "A mainha do Noleto já pergunta por você."],
+  [6800, "Lenda do Tri Clenes",      "👑", "Teu nome vai pra pasta 'TRI CLENES - NÃO APAGAR'."],
+  [7600, "NOLETO CONFIRMED",         "✅", "Não existe nível acima. Você zerou a amizade."],
+];
+
+/* ---------- finais especiais ----------
+   Substituem o final comum quando a condição bate (o primeiro da lista vence).
+   Cada final novo descoberto dá bônus e entra na coleção (localStorage). */
+const BONUS_FINAL_NOVO = 200;
+const FINAIS_ESPECIAIS = [
+  { id: "lendario", tipos: ["fechou"], cond: s => s.sat >= 90,
+    titulo: "🏡 O convite impossível", sfx: "applause", humor: "feliz",
+    texto: ["Meia-noite. Na porta da churrascaria, Noleto para e respira fundo.", "\"Rapaz... semana que vem, lá em casa. Eu cozinho.\"", "O Noleto. Caseiro. Te convidando pra casa dele.", "No grupo: \"NOLETO CONFIRMED\". Israel responde com 14 glenes."] },
+  { id: "israel_fecha", tipos: ["fechou", "conta"], cond: s => s.conv.turnos > 0 && s.conv.atual === "israel",
+    titulo: "🥖 Saída com o Israel", sfx: "laugh",
+    texto: ["Vocês três saem juntos. Israel caminha estranhamente devagar.", "Do bolso da jaqueta dele caem 11 pães de alho.", "\"Pra viagem\", ele diz, sem quebrar o contato visual.", "Noleto ri até o estacionamento. ANDRÉ JAMPA ANIMALIZED."] },
+  { id: "jampa_fecha", tipos: ["fechou", "conta"], cond: s => s.conv.turnos > 0 && s.conv.atual === "jampa",
+    titulo: "📹 Fim do vlog", sfx: "applause",
+    texto: ["Jampa vira a câmera pra vocês na saída:", "\"E ESSE FOI O RODÍZIO MAIS #FIKAADIKA DA HISTÓRIA!\"", "O vlog sai no dia seguinte: 'NOLETO SAIU DE CASA (NÃO É CLICKBAIT)'.", "Um salve pros covardes e covardas. POSESEX."] },
+  { id: "aco", tipos: ["fechou"], cond: s => s.cont.barrigaMax >= 95,
+    titulo: "🦾 Estômago de titânio", sfx: "applause",
+    texto: ["Você chegou a 95 de barriga e não caiu.", "O passador vem pessoalmente apertar sua mão.", "Sua foto vai pro mural da churrascaria: 'NÃO SERVIR MAIS'.", "Noleto: \"Tu é uma lenda. Uma lenda doente, mas uma lenda.\""] },
+  { id: "dourado", tipos: ["fechou", "conta"], cond: s => s.cont.dourada >= 1 && s.sat >= 60,
+    titulo: "✨ A noite dourada", sfx: "success",
+    texto: ["Ninguém esquece a noite da Picanha Dourada.", "Noleto ainda fala nela: \"Tu viu aquele brilho, rapaz?\"", "Vira clene no grupo. Depois glene. Depois vlene. Depois lenda."] },
+  { id: "frutificador", tipos: ["fechou", "conta"], cond: s => s.cont.fruta >= 3,
+    titulo: "🍍 O Grande Frutificador", sfx: "success",
+    texto: ["Três frutificações numa noite de rodízio.", "O garçom te entrega um abacaxi inteiro na saída, como troféu.", "Noleto: \"Equilíbrio. Picanha e frutificação. Tu entendeu a vida.\""] },
+  { id: "hacker", tipos: ["fechou", "conta"], cond: s => s.cont.opsec >= 3 && s.sat >= 60,
+    titulo: "🛡️ Opsec de respeito", sfx: "success",
+    texto: ["Na saída, Noleto confere: nenhuma foto dele vazou a noite toda.", "\"Rapaz, tu protegeu meus dados melhor que muita empresa.\"", "Ele te adiciona na lista de contatos confiáveis. Com chave PGP e tudo."] },
+  { id: "por_um_fio", tipos: ["fechou"], cond: s => s.en <= 8,
+    titulo: "🪫 Por um fio", sfx: "applause",
+    texto: ["Você chega à meia-noite com 1% de bateria social.", "Dorme no Uber antes do motorista dar partida.", "No grupo, Noleto manda a foto: \"Quase pandified in sleep. Quase.\""] },
+  { id: "saida_cedo", tipos: ["conta"], cond: s => s.turno < 30,
+    titulo: "🏃‍♂️ Saída à francesa", sfx: "cash",
+    texto: ["Você pede a conta antes das 22h.", "Noleto, aliviado e um pouco ofendido ao mesmo tempo:", "\"Já? Tá bom... dá tempo de eu ver um vlene no sofá.\""] },
+  { id: "noleto_israel", tipos: ["noleto"], cond: s => s.cont.mesa.israel > 0,
+    titulo: "📞 O Noleto foi embora... e o Israel ficou", sfx: "trombone",
+    texto: ["Noleto vai embora com a desculpa do ferro ligado.", "Israel senta na cadeira dele: \"Bom... sobrou mais pão de alho.\"", "Vocês dois fecham o rodízio em silêncio. Um silêncio cheio de glenes."] },
+  { id: "pandified_live", tipos: ["energia"], cond: s => s.cont.mesa.jampa > 0,
+    titulo: "🔴 Pandified AO VIVO", sfx: "trombone",
+    texto: ["Você apaga na mesa.", "O Jampa, claro, estava gravando.", "\"PANDIFIED IN SLEEP, AO VIVO! #FIKAADIKA\"", "O vlene tem 40 mil views até o meio-dia."] },
+  { id: "barriga_frango", tipos: ["barriga"], cond: s => s.cont.desafio >= 1,
+    titulo: "❤️ O preço da glória", sfx: "trombone",
+    texto: ["Você venceu o desafio do coração. E perdeu pro próprio estômago.", "Noleto, chamando o Uber: \"Valeu a pena? ... Valeu, né?\""] },
 ];
 
 /* ---------- cenas em cadeia ----------

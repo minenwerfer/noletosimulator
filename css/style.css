@@ -277,3 +277,39 @@ img.emoji { display: inline-block; height: 1.1em; width: 1.1em; margin: 0 .06em;
 .btn.continuar.lendo { position: relative; overflow: hidden; filter: saturate(.4) brightness(.85); cursor: wait; }
 .btn.continuar.lendo::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: rgba(255,255,255,.85); transform-origin: left; animation: leitura var(--leitura) linear forwards; }
 @keyframes leitura { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Fim: compacto, sem barra de rolagem aparente, botões fixos no rodapé ---------- */
+#tela-fim, #tela-titulo { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+#tela-fim::-webkit-scrollbar, #tela-titulo::-webkit-scrollbar { display: none; }
+#tela-fim { gap: 6px; padding-bottom: 0; }
+#tela-fim > * { flex-shrink: 0; }
+.fim-titulo { font-size: 1.6rem; line-height: 1.1; }
+.fim-foto img { width: 92px; height: 92px; }
+.fim-rank { line-height: 1.1; }
+.fim-rank .grande { font-size: 2.3rem; }
+.placar { padding: 6px 12px; font-size: .85rem; }
+.placar div { padding: 2px 0; }
+.conquista { padding: 4px 8px; font-size: .8rem; }
+.fim-acoes { position: sticky; bottom: 0; width: calc(100% + 28px); margin: auto -14px 0; padding: 14px 0 12px;
+  background: linear-gradient(transparent, rgba(42,18,11,.92) 30%); gap: 2px; }
+/* painel do jogo: barra fina no tema, quando precisar rolar */
+.painel { scrollbar-width: thin; scrollbar-color: rgba(255,179,71,.45) transparent; }
+.painel::-webkit-scrollbar { width: 5px; }
+.painel::-webkit-scrollbar-thumb { background: rgba(255,179,71,.45); border-radius: 4px; }
+@media (max-height: 680px) {
+  .fim-foto img { width: 70px; height: 70px; }
+  .fim-rank .grande { font-size: 2rem; }
+  .conquista small { display: none; }
+}
+
+/* nível / próximo título / coleção de finais */
+.fim-rank .fim-nivel { display: block; font-family: var(--corpo, "Nunito"); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-top: 2px; }
+.fim-rank .fim-frase { display: block; font-family: "Nunito"; font-size: .85rem; font-style: italic; opacity: .9; margin-top: 2px; }
+.fim-rank .fim-prox, .fim-rank .fim-finais { display: inline-block; font-family: "Nunito"; font-weight: 700; font-size: .75rem; margin: 4px 3px 0; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.35); }
+.fim-rank .fim-finais { color: var(--brasa2); }
+.conquistas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.conquistas .conquista { font-size: .74rem; padding: 3px 6px; gap: 4px; }
+.conquistas .conquista small { display: none; }
+.conquistas .conquista br { display: none; }
+.fim-foto img { width: 80px; height: 80px; }
+.fim-rank .grande { font-size: 2.1rem; }

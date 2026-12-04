@@ -67,7 +67,7 @@ São só **3 indicadores**:
 | ⚡ **Sua energia** | comer | o tempo e conversar | chegar a 0 (você apaga) |
 | 🍖 **Sua barriga** | comer (comida pesada enche mais) | o tempo, água com gás, abacaxi | chegar a 100 (você passa mal) |
 
-- **19:00 às 23:00**: cada turno são 6 minutos (40 turnos).
+- **19:00 à meia-noite**: cada turno são 6 minutos (50 turnos).
 - **Garçom**: ✅ aceitar (você ganha energia, mas enche a barriga), ❌ recusar ou 🤲 servir o Noleto (sobe o humor dele, se ele gostar do item). Cortes nobres têm o minigame da faca.
 - **Assuntos**: 8 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas.
 - **Eventos**: quizzes, Desafio do Coração, Wi-Fi aberto, mainha ligando...
@@ -95,3 +95,6 @@ Detalhes de design e balanceamento em [`DESIGN.md`](DESIGN.md). Créditos dos as
     python3 tools/gerar-manifesto.py
 
 O jogo pré-carrega e decodifica as imagens no menu (barra "Acendendo a churrasqueira…"), e o `sw.js` (service worker) guarda tudo em cache: a partir da segunda visita abre na hora, até offline. HTML/JS/CSS sempre vêm da rede primeiro, então deploys novos aparecem sem limpar cache.
+
+## Títulos e finais
+São 12 títulos (de "Desconhecido do Twitter" a "NOLETO CONFIRMED") e 17 finais: os 5 comuns e 12 especiais, liberados conforme a noite. Cada final novo vale +200 pontos; a tela final mostra quantos você já descobriu.
