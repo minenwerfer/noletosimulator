@@ -11,8 +11,10 @@
   const embaralhar = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const ICONES = { sat: "😊", en: "⚡", bar: "🍖", pts: "⭐" };
-  const NOMES = { sat: "Noleto", en: "Energia", bar: "Barriga", pts: "pontos" };
+  const ICONES = { sat: "😊", en: "⚡", bar: "🍖", pts: "⭐", riso: "😂", nbar: "🍽️" };
+  const NOMES = { sat: "Noleto", en: "Energia", bar: "Barriga", pts: "pontos", riso: "Crise de riso", nbar: "Barriga do Noleto" };
+  // limites dos finais em que o Noleto passa mal ou morre
+  const LIMITE_RISO = 25, LIMITE_NBAR = 100, LIMITE_CORACAO = 3;
 
   /* ---------------- emojis -> imagens (Twemoji, local em assets/emoji) ---------------- */
   const TW_OPCOES = { callback: icon => `assets/emoji/${icon}.svg`, attributes: () => ({ draggable: "false" }) };
@@ -30,7 +32,7 @@
   const SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter("pt-BR", { granularity: "grapheme" }) : null;
   const grafemas = t => SEG ? Array.from(SEG.segment(t), x => x.segment) : Array.from(t);
   // para a barriga, aumentar é ruim
-  const RUIM_SE_SOBE = { bar: true };
+  const RUIM_SE_SOBE = { bar: true, riso: true, nbar: true };
 
   /* ---------------- fotos do Noleto ---------------- */
   // o manifesto já diz qual arquivo existe: nada de testar extensão por extensão (404s)
@@ -112,10 +114,10 @@
 
   function novoEstado(nome) {
     return {
-      nome, turno: 0, sat: 40, en: 70, bar: 5, pts: 0,
+      nome, turno: 0, sat: 40, en: 70, bar: 5, pts: 0, riso: 0, nbar: 10,
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
-      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, live: 0, mesa: { israel: 0, jampa: 0 } },
+      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, fruta: 0, live: 0, coracaoNoleto: 0, mesa: { israel: 0, jampa: 0 } },
       conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null, saiu: null },
       det: { assuntos: 0, comida: 0, eventos: 0, sobrev: 0 },
       aposta: null, flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
@@ -217,6 +219,17 @@
   function aplicar(e, origem = "eventos") {
     const deltas = [];
     let i = 0;
+    // humor já no máximo: o excesso vira crise de riso (passou do limite, ele morre de rir)
+    if (e.sat > 0 && S.sat + Math.round(e.sat) > 100) {
+      const extra = S.sat + Math.round(e.sat) - 100;
+      S.riso += extra;
+      deltas.push(["riso", extra]);
+    }
+    if (e.nbar) {
+      const antes = S.nbar;
+      S.nbar = clamp(S.nbar + Math.round(e.nbar));
+      if (S.nbar !== antes) deltas.push(["nbar", Math.round(S.nbar - antes)]);
+    }
     for (const k of ["sat", "en", "bar"]) {
       if (!e[k]) continue;
       const antes = S[k];
@@ -277,6 +290,9 @@
 
   function verificarFim() {
     if (S.sat <= 0) return "noleto";
+    if (S.riso >= LIMITE_RISO) return "rir";
+    if (S.cont.coracaoNoleto >= LIMITE_CORACAO) return "coracao";
+    if (S.nbar >= LIMITE_NBAR) return "noleto_mal";
     if (S.bar >= 100) return "barriga";
     if (S.en <= 0) return "energia";
     return null;
@@ -319,6 +335,11 @@
     if (repudio || (quedaSat <= -5 && Math.random() < 0.65)) {
       fala = (fala && fala !== "..." ? fala + " " : "") + "Repúdio #FIKAADIKA.";
       flutuar("REPÚDIO #FIKAADIKA", "carimbo", $("noleto-wrap"));
+    }
+    if (deltas.some(([k]) => k === "riso")) {
+      fala = (fala ? fala + " " : "") + (S.riso >= 15 ? "KKKKKKKK PARA, {nome}, EU VOU MORRER!" : "KKKKK para, rapaz, tô sem ar!");
+      if (!S.avisos.riso) { S.avisos.riso = true; toast(`😂 Humor no máximo! O que passar de 100 vira crise de riso. Chegou a ${LIMITE_RISO}, ele morre de rir.`, "info", 4200); }
+      else if (S.riso >= 15) toast(`😂 Crise de riso em ${S.riso}/${LIMITE_RISO}! Segura as piadas boas um pouco.`, "info", 3000);
     }
     if (fala) falar(fala);
     const cameo = convidadoNoResultado();
@@ -378,6 +399,8 @@
     pararTimer();
     S.en = clamp(S.en - 135 / CONFIG.TURNOS);   // ~135 de energia gasta na noite toda (−2,7/turno)
     S.bar = clamp(S.bar - 1.5);
+    S.riso = Math.max(0, S.riso - 6);      // a crise de riso passa se ele respirar
+    S.nbar = clamp(S.nbar - 2);            // o Noleto também faz a digestão
     const naMesa = S.conv.turnos > 0;
     // a queda acelera ao longo da noite (até −8 no fim), independente do nº de turnos
     S.sat = clamp(S.sat - (3 + Math.floor((S.turno / CONFIG.TURNOS) * 40 / 7)) + (naMesa ? 1 : 0));
@@ -533,7 +556,7 @@
           ${alerta}
         </div>
       </div>
-      <p class="painel-dica">✅ Aceitar: você ganha ⚡ energia, mas enche 🍖 a barriga.<br>🤲 Servir o Noleto: sobe o 😊 humor dele (se ele gostar).</p>
+      <p class="painel-dica">✅ Aceitar: você ganha ⚡ energia, mas enche 🍖 a barriga.<br>🤲 Servir o Noleto: sobe o 😊 humor dele (se ele gostar), mas enche a barriga dele (🍽️ ${Math.round(S.nbar)}/${LIMITE_NBAR}).</p>
       <div class="acoes-garcom">
         <button class="btn" id="g-aceitar">✅ Aceitar</button>
         <button class="btn btn-recusar" id="g-recusar">❌ Recusar</button>
@@ -575,12 +598,20 @@
 
   function servir(item) {
     S.cont.serviu++;
-    const e = { sat: item.nol, pts: 15 + Math.max(0, item.nol) * 5 };
+    const e = { sat: item.nol, pts: 15 + Math.max(0, item.nol) * 5, nbar: item.bar };
+    if (item.id === "coracao") S.cont.coracaoNoleto++;
     const d = aplicar(e, "comida");
     animarNoleto(item.nol > 0 ? "pula" : "treme");
-    const fala = item.nol >= 10 ? `${item.noletoFala} Valeu demais, {nome}!`
+    let fala = item.nol >= 10 ? `${item.noletoFala} Valeu demais, {nome}!`
       : item.nol > 0 ? rnd(["Valeu, {nome}! Gentileza, hein?", "Opa, obrigado!", "Tu é um garçom melhor que o garçom!"])
       : item.noletoFala;
+    if (item.id === "coracao" && S.cont.coracaoNoleto === LIMITE_CORACAO - 1) {
+      fala = "Segundo coração, {nome}?! Se tu me der mais UM, eu morro. Literalmente, visse.";
+      toast(`💔 ${LIMITE_CORACAO - 1}º coração de frango pro Noleto. Mais um e ele morre de agonia!`, "info", 3600);
+    } else if (S.nbar >= 75 && S.nbar < LIMITE_NBAR) {
+      fala += " Rapaz... tô empanturrado. Não me serve mais nada, visse.";
+      toast(`🍽️ Barriga do Noleto em ${Math.round(S.nbar)}/${LIMITE_NBAR}! Pare de servir ele por um tempo.`, "info", 3600);
+    }
     resultado({ titulo: "🤲 Você serviu o Noleto", texto: item.nol < 0 ? "Hmm... ele não curtiu muito." : "", deltas: d, fala, sfx: item.nol >= 8 ? "success" : item.nol < 0 ? "trombone" : null });
   }
 
@@ -1018,7 +1049,8 @@
     const totalBonus = bonus.reduce((s, b) => s + b[1], 0) + conquistas.reduce((s, c) => s + c.pts, 0);
     const total = Math.round(totalBase + totalBonus);
 
-    const humorFinal = (esp && esp.humor) || (tipo === "noleto" ? "bravo" : vitoria ? humorDe(S.sat) : "neutro");
+    if (tipo === "rir" || tipo === "coracao") $("noleto-wrap").classList.add("morto");
+    const humorFinal = (esp && esp.humor) || FINAIS[tipo].humor || (tipo === "noleto" ? "bravo" : vitoria ? humorDe(S.sat) : "neutro");
     const slides = linhas.map((t, i) => ({ texto: t, foto: i === linhas.length - 1 ? humorFinal : null, emoji: fin.titulo.split(" ")[0] }));
     SFX.tocar(fin.sfx);
     setTimeout(() => {
@@ -1133,6 +1165,7 @@
 
   function comecarPartida() {
     mostrarTela("tela-jogo");
+    $("noleto-wrap").classList.remove("morto");
     S.humor = null;
     S.prato = [];
     esconderConvidado();

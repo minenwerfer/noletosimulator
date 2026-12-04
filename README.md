@@ -73,6 +73,7 @@ São só **3 indicadores**:
 - **Eventos**: quizzes, Desafio do Coração, Wi-Fi aberto, mainha ligando...
 - **Convidados surpresa**: **Israel Zanirati** (especialista em glenes e vlenes) e **André Jampa** (vlogueiro #FIKAADIKA) passam pela mesa e puxam eventos. Se você convidar, eles sentam por alguns turnos, e o humor do Noleto cai um pouco mais devagar.
 - **Música**: bossa nova durante a partida, samba no menu e no final. Os botões 🎵 (música) e 🔊 (efeitos) ficam no topo.
+- **Cuidado com o Noleto**: servir comida demais faz ele passar mal, três corações de frango matam ele de agonia, e piada boa demais com o humor dele já no máximo pode matá-lo de rir.
 - Ganha quem chega ao fechamento (ou pede a conta a partir das 21:00) com o Noleto feliz. Há conquistas e ranking local.
 
 - **Piadas internas**: clenes (de idosos, do anão Marquinhos, da Regina Casé e os clássicos do Tri Clenes), drenes, frenes, glenes, vlenes, frutificação (🍍 abacaxi e 🍉 salada de frutas contam), Repúdio #FIKAADIKA, ANIMALIZED DIVINIZED, ANDRÉ JAMPA ANIMALIZED, Pandified in sleep, MDP!, Hacked by Yuri, Noleto confirmed.

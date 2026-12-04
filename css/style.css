@@ -313,3 +313,6 @@ img.emoji { display: inline-block; height: 1.1em; width: 1.1em; margin: 0 .06em;
 .conquistas .conquista br { display: none; }
 .fim-foto img { width: 80px; height: 80px; }
 .fim-rank .grande { font-size: 2.1rem; }
+
+/* finais em que o Noleto morre */
+#noleto-wrap.morto #noleto-foto { filter: grayscale(1) brightness(.8); transform: rotate(-90deg); transition: transform 1.2s ease-in, filter 1.2s; }

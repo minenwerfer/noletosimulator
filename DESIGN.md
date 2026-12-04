@@ -47,4 +47,11 @@ Uma opção de evento pode ter `seguir: "id"` (cenas em `CADEIAS`, em data.js): 
 
 ## Títulos e finais
 12 títulos de 0 a 7.600 pts (`TITULOS` em data.js), cada um com uma frase; a tela final mostra o nível e quanto falta pro próximo.
-Finais especiais (`FINAIS_ESPECIAIS`) substituem o final comum quando a condição bate: convite impossível (humor ≥ 90 à meia-noite), saída com Israel/Jampa na mesa, estômago de titânio, noite dourada, grande frutificador, opsec de respeito, por um fio, saída à francesa, e variações das derrotas. Cada final novo dá +200 e entra na coleção (`nrs_finais` no localStorage): "Finais descobertos: X de 17".
+Finais especiais (`FINAIS_ESPECIAIS`) substituem o final comum quando a condição bate: convite impossível (humor ≥ 90 à meia-noite), saída com Israel/Jampa na mesa, estômago de titânio, noite dourada, grande frutificador, opsec de respeito, por um fio, saída à francesa, e variações das derrotas. Cada final novo dá +200 e entra na coleção (`nrs_finais` no localStorage): "Finais descobertos: X de N" (N é calculado: hoje são 23).
+
+## O Noleto passa mal ou morre
+Três finais de derrota provocados pelo jogador, todos com aviso antes:
+- **Morreu de rir** (`rir`): com o humor em 100, o que passaria disso vira **crise de riso** (chip "😂 Crise de riso"). Ela cai 6 por turno; chegando a 25, ele morre de rir. Aviso no primeiro excesso e a partir de 15.
+- **Morte por agonia** (`coracao`): servir coração de frango pro Noleto 3 vezes. No 2º ele avisa.
+- **Passou mal** (`noleto_mal`): servir enche a **barriga do Noleto** (o mesmo valor de barriga do item; começa em 10, cai 2 por turno). Chegando a 100, ele passa mal. Aviso a partir de 75; o valor aparece na dica do garçom.
+Variações especiais: o glene fatal (morreu de rir com o Israel na mesa), passou mal ao vivo (com o Jampa) e a vingança do coração (se você venceu o Desafio do Coração). Nos finais de morte, a foto do Noleto fica cinza e tombada.

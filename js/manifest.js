@@ -1,6 +1,6 @@
 /* GERADO por tools/gerar-manifesto.py — não edite à mão */
 const MANIFESTO = {
- "versao": "c50d33784906",
+ "versao": "40f35932608c",
  "codigo": [
   "index.html",
   "css/style.css",
@@ -102,6 +102,7 @@ const MANIFESTO = {
   "assets/emoji/1f468.svg",
   "assets/emoji/1f483.svg",
   "assets/emoji/1f48d.svg",
+  "assets/emoji/1f494.svg",
   "assets/emoji/1f4a1.svg",
   "assets/emoji/1f4a5.svg",
   "assets/emoji/1f4a7.svg",
