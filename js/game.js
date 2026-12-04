@@ -633,13 +633,15 @@
     eventoGenerico(rnd(livres));
   }
 
-  function eventoGenerico(ev) {
+  function eventoGenerico(ev, acum = []) {
     S.eventosUsados.add(ev.id);
     SFX.tocar(ev.sfx);
-    if (ev.convidado) { const cv = CONVIDADOS[ev.convidado]; falar(rnd(cv.reacoesNoleto)); convFala(cv.id, rnd(cv.saudacoes), true); }
+    if (acum.length || ev.emCadeia) { /* continuação: sem nova saudação */ }
+    else if (ev.convidado) { const cv = CONVIDADOS[ev.convidado]; falar(rnd(cv.reacoesNoleto)); convFala(cv.id, rnd(cv.saudacoes), true); }
     else falar(rnd(["Eita!", "Oxe!", "Rapaz...", "Olha isso!"]));
     const opcoes = ev.opcoes;
     painel(`
+      ${acum.length ? `<p class="painel-texto"><span class="resultado-deltas" style="justify-content:flex-start">${chipsHTML(acum)}</span></p>` : ""}
       <p class="painel-titulo">${esc(ev.titulo)}</p>
       <p class="painel-texto">${esc(ev.texto.replace(/\{nome\}/g, S.nome))}</p>
       <div class="opcoes">${opcoes.map((o, i) => `<button class="opcao" data-i="${i}"><span class="op-ico">👉</span><span>${esc(o.t)}</span></button>`).join("")}</div>`);
@@ -655,7 +657,13 @@
       const d = aplicar(efeito, "eventos");
       const sat = efeito.sat || 0;
       if (sat >= 8) animarNoleto("pula"); else if (sat < 0) animarNoleto("treme");
-      resultado({ deltas: d, fala: resp, sfx: o.sfx || (sat >= 8 ? "laugh" : sat > 0 ? "success" : sat < 0 ? "trombone" : null) });
+      // cena em cadeia: mostra a reação e segue pra próxima escolha
+      if (o.seguir && CADEIAS[o.seguir] && !S.fim && !verificarFim()) {
+        falar(resp);
+        const prox = Object.assign({}, CADEIAS[o.seguir], { convidado: ev.convidado, emCadeia: true });
+        return setTimeout(() => eventoGenerico(prox, acum.concat(d)), 250);
+      }
+      resultado({ deltas: acum.concat(d), fala: resp, sfx: o.sfx || (sat >= 8 ? "laugh" : sat > 0 ? "success" : sat < 0 ? "trombone" : null) });
     });
   }
 
@@ -1137,6 +1145,6 @@
   registrarServiceWorker();
   // ?debug: ganchos para testes automatizados
   if (/[?&]debug\b/.test(location.search))
-    window.NRS = { get S() { return S; }, eventoEncontro, eventoLive, eventoAposta, turnoAssunto, turnoGarcom,
+    window.NRS = { get S() { return S; }, eventoEncontro, eventoLive, eventoAposta, turnoAssunto, turnoGarcom, eventoGenerico,
       sentar: id => { S.conv.atual = id; S.conv.turnos = CONVIDADOS[id].turnosNaMesa; S.conv.falando = null; atualizarConvidado(); } };
 })();

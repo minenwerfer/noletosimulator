@@ -39,3 +39,6 @@ Um jogador que conhece o Noleto (melhores assuntos, comer com energia abaixo de 
 ## Convidados
 Sentado: humor cai 2 a menos por turno. Assunto da categoria favorita dele (Israel: Clenes; Jampa: Pernambuco) com valor positivo: +4 de humor e +40 pontos.
 Eventos especiais (1× por partida cada): encontro Israel × Jampa (40% se alguém está sentado), live do Jampa (reflexo, janela de 900 ms que encolhe à noite: +10 / −4), aposta do Israel (+6 / −3, resolve no próximo garçom).
+
+## Cenas em cadeia
+Uma opção de evento pode ter `seguir: "id"` (cenas em `CADEIAS`, em data.js): mostra a reação, acumula os efeitos e abre a próxima escolha; o resultado aparece só no fim e tudo conta como um turno. Usado em: batalha de clenes (3 rodadas), Tribunal dos Glenes, pães de alho do Israel e entrevista no vlog do Jampa.
