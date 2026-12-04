@@ -552,7 +552,7 @@ const FINAIS = {
   noleto: {
     titulo: "🏃 O Noleto foi embora...",
     sfx: "trombone",
-    texto: ["Noleto olha o relógio de repente.", "\"Rapaz, lembrei que deixei o ferro ligado em casa.\"", "...Ele não tem ferro de passar."],
+    texto: ["Noleto olha o relógio de repente.", "\"Rapaz, lembrei que deixei o ferro ligado em casa.\"", "...Ele não tem ferro de passar.", "No grupo, minutos depois: \"Repúdio #FIKAADIKA.\""],
   },
   barriga: {
     titulo: "🤰 Você passou mal!",

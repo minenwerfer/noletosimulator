@@ -159,7 +159,7 @@
     d.style.left = `${p.x - 30 + dx}px`;
     d.style.top = `${p.y - 10}px`;
     $("flutuantes").appendChild(d);
-    setTimeout(() => d.remove(), 1500);
+    setTimeout(() => d.remove(), classe === "carimbo" ? 2200 : 1500);
   }
 
   function addPontos(v, origem) {
@@ -228,7 +228,7 @@
       ["bar", S.bar >= 80, "🍖 Sua barriga tá reclamando! Pegue leve.", "stomach"],
       ["enj", S.enj >= 70, "🤢 Enjoado... abacaxi ou água com gás ajudam!", "stomach"],
       ["en", S.en <= 20, "⚡ Bateria social acabando! Coma alguma coisa.", null],
-      ["sat", S.sat <= 25, "😠 Noleto tá olhando o celular... ele quer ir pra casa!", null],
+      ["sat", S.sat <= 25, "😠 Noleto: \"Repúdio #FIKAADIKA.\" Ele quer ir pra casa!", null],
     ];
     for (const [k, cond, msg, sfx] of regras) {
       if (cond && !S.avisos[k]) { S.avisos[k] = true; toast(msg); SFX.tocar(sfx); return; }
@@ -275,7 +275,13 @@
   }
 
   /* mostra o resultado de uma ação e espera o "Continuar" */
-  function resultado({ titulo = "", texto = "", deltas = [], sfx = null, fala = null }) {
+  function resultado({ titulo = "", texto = "", deltas = [], sfx = null, fala = null, repudio = false }) {
+    // piada interna: insatisfeito, o Noleto solta um "Repúdio #FIKAADIKA"
+    const quedaSat = deltas.reduce((t, [k, d]) => t + (k === "sat" ? d : 0), 0);
+    if (repudio || (quedaSat <= -5 && Math.random() < 0.65)) {
+      fala = (fala && fala !== "..." ? fala + " " : "") + "Repúdio #FIKAADIKA.";
+      flutuar("REPÚDIO #FIKAADIKA", "carimbo", $("noleto-wrap"));
+    }
     if (fala) falar(fala);
     const cameo = convidadoNoResultado();
     if (cameo) { deltas = deltas.concat(cameo.deltas); texto = (texto ? texto + "<br>" : "") + `<span style="color:#9fd4ff">🙋 ${esc(cameo.texto)}</span>`; }
@@ -379,7 +385,7 @@
     iniciarTimer($("timer-fill"), CONFIG.TEMPO_ASSUNTO, () => {
       S.combo = 1;
       const d = aplicar({ sat: -10 });
-      resultado({ titulo: "🦗 Silêncio constrangedor...", texto: "Vocês ficam olhando pro espeto passando. Ninguém fala nada.", deltas: d, sfx: "trombone", fala: "..." });
+      resultado({ titulo: "🦗 Silêncio constrangedor...", texto: "Vocês ficam olhando pro espeto passando. Ninguém fala nada.", deltas: d, sfx: "trombone", fala: "...", repudio: true });
     });
     document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
       pararTimer();
