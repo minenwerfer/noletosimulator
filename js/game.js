@@ -367,7 +367,8 @@
     if (S.turno === 1) return turnoGarcom();
     if (S.turno % 2 === 0) return turnoAssunto();
     if (S.turno >= 3 && S.turno - S.conv.ultimoTurno >= 3 && Math.random() < 0.35) return eventoConvidado();
-    if (S.turno > 2 && Math.random() < 0.33) return turnoEvento();
+    // com convidado na mesa, menos eventos genéricos: sobra garçom (comida) pras dinâmicas dele
+    if (S.turno > 2 && Math.random() < (S.conv.turnos > 0 ? 0.15 : 0.33)) return turnoEvento();
     return turnoGarcom();
   }
 
