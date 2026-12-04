@@ -48,19 +48,14 @@
       <div class="hud-topo">
         <div class="relogio">🕖 <span id="hud-hora">19:00</span></div>
         <div class="pontos">⭐ <span id="hud-pontos">0</span></div>
-        <div class="combo" id="hud-combo" title="Combo de conversa">×1</div>
         <button class="btn-icone btn-musica" aria-label="Música">🎵</button>
         <button id="btn-mudo" class="btn-icone" aria-label="Efeitos sonoros">🔊</button>
       </div>
       <div class="progresso-noite"><div id="hud-noite"></div></div>
       <div class="barras">
-        <div class="barra barra-sat" data-k="sat"><span class="barra-ico">😊</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">60</span></div>
-        <div class="barra barra-en" data-k="en"><span class="barra-ico">⚡</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">70</span></div>
-        <div class="barra barra-bar" data-k="bar"><span class="barra-ico">🍖</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">0</span></div>
-        <div class="barra barra-enj" data-k="enj"><span class="barra-ico">🤢</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">0</span></div>
-      </div>
-      <div class="legenda-barras">
-        <span>😊 Noleto</span><span>⚡ Energia</span><span>🍖 Barriga</span><span>🤢 Enjoo</span>
+        <div class="barra barra-sat" data-k="sat"><span class="barra-ico">😊</span><span class="barra-nome">Humor do Noleto</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">50</span></div>
+        <div class="barra barra-en" data-k="en"><span class="barra-ico">⚡</span><span class="barra-nome">Sua energia</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">70</span></div>
+        <div class="barra barra-bar" data-k="bar"><span class="barra-ico">🍖</span><span class="barra-nome">Sua barriga</span><div class="barra-trilho"><div class="barra-fill"></div></div><span class="barra-val">5</span></div>
       </div>
     </header>
 
@@ -68,7 +63,6 @@
       <div class="noleto">
         <div class="noleto-foto-wrap" id="noleto-wrap">
           <img id="noleto-foto" alt="Noleto">
-          <div class="noleto-fome" id="noleto-fome" title="Fome do Noleto">🍽️</div>
         </div>
         <div class="noleto-nome">Lucas Noleto</div>
       </div>
@@ -84,9 +78,6 @@
     <div class="mesa">
       <div class="prato" id="prato" title="Seu prato"></div>
       <div class="mesa-botoes">
-        <button id="btn-ficha" class="ficha verde" title="Ficha verde: garçons passam. Vermelha: pausa.">
-          <span class="ficha-disco"></span><span class="ficha-txt">Ficha<br><b>VERDE</b></span>
-        </button>
         <button id="btn-conta" class="btn btn-pequeno" disabled>🧾 Pedir a conta</button>
       </div>
     </div>

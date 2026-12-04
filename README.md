@@ -59,15 +59,22 @@ Enquanto elas não existirem, o jogo usa os placeholders `placeholder-*.svg`. Os
 
 ## Como jogar (resumo)
 
-- **19:00 às 23:00**: cada turno são 6 minutos (40 turnos, ~6 a 12 min de partida).
-- **Garçom**: aceitar (⚡ energia, mas enche 🍖 a barriga e pode dar 🤢 enjoo), recusar ou **servir o Noleto**. Cortes nobres têm o minigame da faca.
-- **Assuntos**: 10 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas. A cada partida ele chega numa *vibe* diferente (×1,5).
-- **Ficha verde/vermelha**: controla se os garçons passam.
+São só **3 indicadores**:
+
+| | O que faz subir | O que faz cair | Perde se... |
+|---|---|---|---|
+| 😊 **Humor do Noleto** | bons assuntos, servir comida que ele gosta, eventos | o tempo (ele é caseiro), assuntos ruins | chegar a 0 (ele vai embora) |
+| ⚡ **Sua energia** | comer | o tempo e conversar | chegar a 0 (você apaga) |
+| 🍖 **Sua barriga** | comer (comida pesada enche mais) | o tempo, água com gás, abacaxi | chegar a 100 (você passa mal) |
+
+- **19:00 às 23:00**: cada turno são 6 minutos (40 turnos).
+- **Garçom**: ✅ aceitar (você ganha energia, mas enche a barriga), ❌ recusar ou 🤲 servir o Noleto (sobe o humor dele, se ele gostar do item). Cortes nobres têm o minigame da faca.
+- **Assuntos**: 10 s pra escolher. O Noleto ama tecnologia, fé, clenes, Pernambuco e vida caseira. Cuidado com as armadilhas.
 - **Eventos**: quizzes, Desafio do Coração, Wi-Fi aberto, mainha ligando...
-- **Convidados surpresa**: **Israel Zanirati** (especialista em glenes e vlenes; sentado à mesa, assuntos de *Clenes* valem ×1,5) e **André Jampa** (vlogueiro #FIKAADIKA; sentado à mesa, conversa e eventos rendem ×1,3 de pontos). Eles passam pela mesa, puxam eventos e podem sentar por alguns turnos, o que também segura o clima.
+- **Convidados surpresa**: **Israel Zanirati** (especialista em glenes e vlenes) e **André Jampa** (vlogueiro #FIKAADIKA) passam pela mesa e puxam eventos. Se você convidar, eles sentam por alguns turnos, e o humor do Noleto cai bem mais devagar.
 - **Música**: bossa nova durante a partida, samba no menu e no final. Os botões 🎵 (música) e 🔊 (efeitos) ficam no topo.
+- Ganha quem chega ao fechamento (ou pede a conta a partir das 21:00) com o Noleto feliz. Há conquistas e ranking local.
 
 Os textos dos convidados e dos assuntos de clenes, drenes, frenes, glenes (GIFs) e vlenes (vídeos) ficam em `js/data.js` (`CONVIDADOS`, `ASSUNTOS`) e podem ser editados à vontade.
-- Ganha quem chega ao fechamento (ou pede a conta a partir das 21:00) com o Noleto feliz. Há conquistas e ranking local.
 
 Detalhes de design e balanceamento em [`DESIGN.md`](DESIGN.md). Créditos dos assets em [`CREDITS.md`](CREDITS.md).

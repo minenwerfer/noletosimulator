@@ -11,7 +11,8 @@
   const embaralhar = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const ICONES = { sat: "😊", en: "⚡", bar: "🍖", enj: "🤢", pts: "⭐" };
+  const ICONES = { sat: "😊", en: "⚡", bar: "🍖", pts: "⭐" };
+  const NOMES = { sat: "Noleto", en: "Energia", bar: "Barriga", pts: "pontos" };
 
   /* ---------------- emojis -> imagens (Twemoji, local em assets/emoji) ---------------- */
   const TW_OPCOES = { callback: icon => `assets/emoji/${icon}.svg`, attributes: () => ({ draggable: "false" }) };
@@ -28,8 +29,8 @@
   /* divide em grafemas para o efeito de digitação não quebrar emojis */
   const SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter("pt-BR", { granularity: "grapheme" }) : null;
   const grafemas = t => SEG ? Array.from(SEG.segment(t), x => x.segment) : Array.from(t);
-  // para barriga e enjoo, aumentar é ruim
-  const RUIM_SE_SOBE = { bar: true, enj: true };
+  // para a barriga, aumentar é ruim
+  const RUIM_SE_SOBE = { bar: true };
 
   /* ---------------- fotos do Noleto ---------------- */
   const fotoCache = {};
@@ -63,12 +64,10 @@
 
   function novoEstado(nome) {
     return {
-      nome, turno: 0, sat: 50, en: 70, bar: 5, enj: 0, fome: 20,
-      ficha: "verde", pts: 0, combo: 1, ultimaCat: null, buff: null,
-      vibe: rnd(Object.keys(CATEGORIAS)),
+      nome, turno: 0, sat: 50, en: 70, bar: 5, pts: 0,
       assuntosUsados: new Set(), eventosUsados: new Set(), quizUsados: new Set(),
       ultimoItem: null, douradaVezes: 0, prato: [], humor: null,
-      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, comboMax: 1, desafio: 0, desafioFeito: 0, mesa: { israel: 0, jampa: 0 } },
+      cont: { picanha: 0, quizOk: 0, opsec: 0, serviu: 0, perfeito: 0, dourada: 0, barrigaMax: 0, desafio: 0, desafioFeito: 0, mesa: { israel: 0, jampa: 0 } },
       conv: { atual: null, turnos: 0, ultimoTurno: -99, falando: null },
       det: { assuntos: 0, comida: 0, eventos: 0, sobrev: 0 },
       flags: {}, avisos: {}, dicas: {}, fim: false, fimTipo: null, travado: false,
@@ -86,10 +85,7 @@
     $("hud-hora").textContent = hora(S.turno);
     $("hud-pontos").textContent = Math.round(S.pts).toLocaleString("pt-BR");
     $("hud-noite").style.width = `${(S.turno / CONFIG.TURNOS) * 100}%`;
-    const c = $("hud-combo");
-    c.textContent = `×${S.combo.toFixed(2).replace(/\.?0+$/, "")}`;
-    c.classList.toggle("ativo", S.combo > 1);
-    const perigo = { sat: S.sat <= 25, en: S.en <= 20, bar: S.bar >= 80, enj: S.enj >= 70 };
+    const perigo = { sat: S.sat <= 25, en: S.en <= 20, bar: S.bar >= 80 };
     document.querySelectorAll(".barra").forEach(b => {
       const k = b.dataset.k, v = Math.round(S[k]);
       b.querySelector(".barra-fill").style.width = `${v}%`;
@@ -98,11 +94,6 @@
     });
     document.querySelector(".barra-sat .barra-fill").style.backgroundPosition = `${100 - S.sat}% 0`;
     document.querySelector(".barra-sat .barra-ico").textContent = S.sat >= 65 ? "😊" : S.sat >= 35 ? "😐" : "😠";
-    $("noleto-fome").classList.toggle("on", S.fome >= 60);
-    const f = $("btn-ficha");
-    f.className = `ficha ${S.ficha}`;
-    f.querySelector("b").textContent = S.ficha === "verde" ? "VERDE" : "VERMELHA";
-    f.disabled = S.travado;
     $("btn-conta").disabled = S.travado || S.turno < CONFIG.TURNO_CONTA || S.fim;
     const h = humorDe(S.sat);
     const wrap = $("noleto-wrap");
@@ -163,7 +154,6 @@
   }
 
   function addPontos(v, origem) {
-    if (S.conv && (origem === "assuntos" || origem === "eventos")) v *= multConvidado();
     v = Math.round(v);
     if (!v) return 0;
     S.pts += v;
@@ -175,11 +165,11 @@
     return v;
   }
 
-  /* aplica um objeto {sat, en, bar, enj, pts} e retorna a lista de deltas reais */
+  /* aplica um objeto {sat, en, bar, pts} e retorna a lista de deltas reais */
   function aplicar(e, origem = "eventos") {
     const deltas = [];
     let i = 0;
-    for (const k of ["sat", "en", "bar", "enj"]) {
+    for (const k of ["sat", "en", "bar"]) {
       if (!e[k]) continue;
       const antes = S[k];
       S[k] = clamp(S[k] + Math.round(e[k]));
@@ -197,7 +187,7 @@
   function chipsHTML(deltas) {
     return deltas.map(([k, d]) => {
       const bom = k === "pts" ? true : RUIM_SE_SOBE[k] ? d < 0 : d > 0;
-      return `<span class="chip ${bom ? "bom" : "ruim"}">${ICONES[k]} ${d > 0 ? "+" : ""}${d}</span>`;
+      return `<span class="chip ${bom ? "bom" : "ruim"}">${ICONES[k]} ${NOMES[k]} ${d > 0 ? "+" : ""}${d}</span>`;
     }).join("");
   }
 
@@ -206,9 +196,9 @@
     const fmt = (k, v) => {
       if (!v) return;
       const bom = RUIM_SE_SOBE[k] ? v < 0 : v > 0;
-      c.push(`<span class="chip ${bom ? "bom" : "ruim"}">${ICONES[k]} ${v > 0 ? "+" : ""}${v}</span>`);
+      c.push(`<span class="chip ${bom ? "bom" : "ruim"}">${ICONES[k]} ${NOMES[k]} ${v > 0 ? "+" : ""}${v}</span>`);
     };
-    fmt("en", item.en); fmt("bar", item.bar); fmt("enj", item.enj);
+    fmt("en", item.en); fmt("bar", item.bar);
     c.push(`<span class="chip neutro">⭐ ${item.pts}</span>`);
     return c.join("");
   }
@@ -225,9 +215,8 @@
 
   function checarAvisos() {
     const regras = [
-      ["bar", S.bar >= 80, "🍖 Sua barriga tá reclamando! Pegue leve.", "stomach"],
-      ["enj", S.enj >= 70, "🤢 Enjoado... abacaxi ou água com gás ajudam!", "stomach"],
-      ["en", S.en <= 20, "⚡ Bateria social acabando! Coma alguma coisa.", null],
+      ["bar", S.bar >= 80, "🍖 Barriga quase cheia! Recuse ou sirva o Noleto por um tempo.", "stomach"],
+      ["en", S.en <= 20, "⚡ Energia acabando! Aceite comida do garçom.", null],
       ["sat", S.sat <= 25, "😠 Noleto: \"Repúdio #FIKAADIKA.\" Ele quer ir pra casa!", null],
     ];
     for (const [k, cond, msg, sfx] of regras) {
@@ -239,7 +228,6 @@
   function verificarFim() {
     if (S.sat <= 0) return "noleto";
     if (S.bar >= 100) return "barriga";
-    if (S.enj >= 100) return "enjoo";
     if (S.en <= 0) return "energia";
     return null;
   }
@@ -315,32 +303,23 @@
     if (S.turno === CONFIG.TURNO_SOBREMESA) toast("🍮 As sobremesas começaram a circular!", "info");
     if (S.turno === CONFIG.TURNO_ULTIMA) toast("🔔 Última rodada de carnes! O restaurante fecha às 23h.", "info", 2600);
 
-    if (S.ficha === "vermelha" && S.fome >= 75) {
-      S.ficha = "verde";
-      atualizarHUD();
-      toast("🟢 Noleto virou a ficha pro verde!", "info");
-      falar("Rapaz, tô com fome, visse! Vou virar essa ficha aqui.");
-    }
 
     if (S.turno === 1) return turnoGarcom();
     if (S.turno % 2 === 0) return turnoAssunto();
     if (S.turno >= 4 && S.turno - S.conv.ultimoTurno >= 5 && Math.random() < 0.2) return eventoConvidado();
     if (S.turno > 2 && Math.random() < 0.33) return turnoEvento();
-    if (S.ficha === "verde") return turnoGarcom();
-    return turnoPausa();
+    return turnoGarcom();
   }
 
   function fimDeTurno() {
     if (S.fim) return;
     pararTimer();
     S.en = clamp(S.en - 3);
-    S.bar = clamp(S.bar - (S.ficha === "vermelha" ? 4 : 1.5));
-    S.enj = clamp(S.enj - 2);
+    S.bar = clamp(S.bar - 2);
     const naMesa = S.conv.turnos > 0;
-    S.sat = clamp(S.sat - (3 + Math.floor(S.turno / 8)) - (S.fome > 60 ? 3 : 0) + (naMesa ? 1 : 0));
+    S.sat = clamp(S.sat - (2 + Math.floor(S.turno / 10)) + (naMesa ? 2 : 0));
     if (naMesa && --S.conv.turnos === 0) convidadoVaiEmbora();
     else if (naMesa) atualizarConvidado();
-    S.fome = clamp(S.fome + 4);
     S.pts += 5; S.det.sobrev += 5;
     atualizarHUD();
     checarAvisos();
@@ -379,11 +358,10 @@
     painel(`
       <p class="painel-titulo">💬 Sobre o que falar?</p>
       <div class="timer"><div id="timer-fill"></div></div>
-      ${dica("assunto", "Assuntos que o Noleto curte enchem a 😊. Repetir a mesma categoria rende menos, e acertos seguidos aumentam o combo ⭐!")}
+      <p class="painel-dica">Escolha algo que o Noleto curta pra subir o 😊 humor dele. Falar gasta um pouco de ⚡.</p>
       ${cansado ? `<p class="painel-texto" style="color:#ff9c94">😵 Você tá sem energia: menos ideias de assunto...</p>` : ""}
       <div class="opcoes">${html}</div>`);
     iniciarTimer($("timer-fill"), CONFIG.TEMPO_ASSUNTO, () => {
-      S.combo = 1;
       const d = aplicar({ sat: -10 });
       resultado({ titulo: "🦗 Silêncio constrangedor...", texto: "Vocês ficam olhando pro espeto passando. Ninguém fala nada.", deltas: d, sfx: "trombone", fala: "...", repudio: true });
     });
@@ -394,49 +372,22 @@
     });
   }
 
-  function calcSat(base, cat) {
-    let v = base;
-    const notas = [];
-    if (v > 0 && cat !== "outro" && cat === S.ultimaCat) { v = Math.ceil(v / 3); notas.push("🔁 repetiu a categoria: só 1/3 do efeito"); }
-    if (v > 0 && cat === S.vibe) { v = Math.round(v * 1.5); notas.push(`✨ vibe da noite (${CATEGORIAS[cat].nome}) ×1,5`); }
-    const cv = S.conv.turnos > 0 && CONVIDADOS[S.conv.atual];
-    if (v > 0 && cv && cv.catBonus === cat) { v = Math.round(v * 1.5); notas.push(`🎞️ ${cv.apelido} na mesa (especialista em glenes e vlenes) ×1,5`); convFala(cv.id, rnd(["Esse eu tenho em glene!", "Isso já virou vlene, confia.", "Mandando o glene no grupo AGORA."])); }
-    if (S.buff === "lingua") { v = Math.round(v * 1.5); notas.push("🍹 língua solta ×1,5"); }
-    return { v, notas };
-  }
-
-  function pontuarConversa(sat) {
-    if (sat > 0) {
-      const p = sat * 10 * S.combo;
-      S.combo = Math.min(3, S.combo + 0.25);
-      S.cont.comboMax = Math.max(S.cont.comboMax, S.combo);
-      return p;
-    }
-    if (sat < 0) S.combo = 1;
-    return 0;
-  }
-
   function escolherAssunto(a) {
     S.assuntosUsados.add(a);
-    const repetiu = a.s > 0 && a.cat !== "outro" && a.cat === S.ultimaCat;
-    const { v, notas } = calcSat(a.s, a.cat);
-    S.buff = null;
-    S.ultimaCat = a.cat;
-    const pts = pontuarConversa(v);
-    const d = aplicar({ sat: v, en: -2, pts }, "assuntos");
-    const fala = (repetiu ? "De novo isso? Hahaha... " : "") + a.r;
+    const v = a.s;
+    const d = aplicar({ sat: v, en: -2, pts: Math.max(0, v) * 10 }, "assuntos");
     const sfx = v >= 8 ? "laugh" : v > 0 ? "success" : v <= -6 ? "trombone" : null;
     if (v >= 8) animarNoleto("pula"); else if (v < 0) animarNoleto("treme");
     if (a.f && S.sat > 0) {
-      falar(fala);
+      falar(a.r);
       SFX.tocar(sfx);
-      setTimeout(() => followUp(a, d, notas), 250);
+      setTimeout(() => followUp(a, d), 250);
       return;
     }
-    resultado({ texto: notas.join("<br>"), deltas: d, sfx, fala });
+    resultado({ deltas: d, sfx, fala: a.r });
   }
 
-  function followUp(a, d0, notas0) {
+  function followUp(a, d0) {
     const opcoes = embaralhar(a.f.o);
     painel(`
       <p class="painel-texto"><span class="resultado-deltas" style="justify-content:flex-start">${chipsHTML(d0)}</span></p>
@@ -444,13 +395,10 @@
       <div class="opcoes">${opcoes.map((o, i) => `<button class="opcao" data-i="${i}"><span class="op-ico">👉</span><span>${esc(o[0])}</span></button>`).join("")}</div>`);
     document.querySelectorAll("#painel .opcao").forEach(b => b.onclick = () => {
       SFX.tocar("clink");
-      const [, base, resp] = opcoes[+b.dataset.i];
-      let v = base;
-      if (v > 0 && a.cat === S.vibe) v = Math.round(v * 1.5);
-      const pts = pontuarConversa(v);
-      const d = aplicar({ sat: v, pts }, "assuntos");
+      const [, v, resp] = opcoes[+b.dataset.i];
+      const d = aplicar({ sat: v, pts: Math.max(0, v) * 10 }, "assuntos");
       if (v >= 8) animarNoleto("pula"); else if (v < 0) animarNoleto("treme");
-      resultado({ texto: notas0.join("<br>"), deltas: d0.concat(d), sfx: v >= 8 ? "laugh" : v > 0 ? "success" : v < 0 ? "trombone" : null, fala: resp });
+      resultado({ deltas: d0.concat(d), sfx: v >= 8 ? "laugh" : v > 0 ? "success" : v < 0 ? "trombone" : null, fala: resp });
     });
   }
 
@@ -481,7 +429,7 @@
     const depois = S.bar + item.bar;
     const alerta = item.bar > 0 && depois >= 100 ? `<p class="alerta-cheio">⚠️ Isso vai te fazer PASSAR MAL!</p>`
       : item.bar > 0 && depois >= 85 ? `<p class="alerta-cheio">⚠️ Barriga quase no limite...</p>`
-      : item.enj > 0 && S.enj + item.enj >= 100 ? `<p class="alerta-cheio">⚠️ Isso vai te mandar pro banheiro!</p>` : "";
+ : "";
     const img = item.img ? `<img src="${item.img}" alt="${esc(item.nome)}" onerror="this.replaceWith(document.createTextNode('${item.emoji}'))">` : item.emoji;
     painel(`
       <p class="painel-titulo">🧑‍🍳 O garçom chegou!</p>
@@ -496,7 +444,7 @@
           ${alerta}
         </div>
       </div>
-      ${dica("garcom", "Comer dá ⚡ energia, mas enche 🍖 a barriga. Se chegar a 100, você passa mal! Servir o Noleto deixa ele feliz (se ele gostar do item) e mata a fome dele.")}
+      <p class="painel-dica">✅ Aceitar: você ganha ⚡ energia, mas enche 🍖 a barriga.<br>🤲 Servir o Noleto: sobe o 😊 humor dele (se ele gostar).</p>
       <div class="acoes-garcom">
         <button class="btn" id="g-aceitar">✅ Aceitar</button>
         <button class="btn btn-recusar" id="g-recusar">❌ Recusar</button>
@@ -512,21 +460,18 @@
     atualizarPrato();
     if (item.id === "picanha" || item.id === "dourada") S.cont.picanha++;
     if (item.id === "dourada") S.cont.dourada++;
-    if (item.buff) S.buff = item.buff;
-    S.fome = clamp(S.fome - 20);
-    const e = { en: Math.round(item.en * mult), bar: item.bar, enj: item.enj, pts: Math.round(item.pts * mult) };
-    if (item.nol > 0) e.sat = Math.ceil(item.nol / 2);
+    const e = { en: Math.round(item.en * mult), bar: item.bar, pts: Math.round(item.pts * mult) };
     const d = aplicar(e, "comida");
     const textos = item.tipo === "bebida" ? ["Refrescante!", "Desceu redondo."]
       : item.tipo === "sobremesa" ? ["Docinho pra fechar!", "Que delícia..."]
       : ["Hmm, que delícia!", "Suculento!", "MDP! Mim dê papai mais um!", "Valeu cada mordida."];
-    const fala = item.nol > 0 ? rnd(["Boa escolha! Ele pegou um pedaço também.", "Vou acompanhar, hein!", "Isso! Tamo junto."])
+    const fala = item.nol > 0 ? rnd(["Boa escolha!", "Isso! Bom proveito.", "Tá comendo bem, hein?"])
       : rnd(["Tu que sabe... eu passo.", "Coragem, hein?"]);
-    resultado({ titulo: `${extraTitulo}${item.emoji} ${rnd(textos)}`, texto: item.buff === "lingua" ? "🍹 Língua solta: o próximo assunto vale ×1,5!" : "", deltas: d, fala });
+    resultado({ titulo: `${extraTitulo}${item.emoji} ${rnd(textos)}`, deltas: d, fala });
   }
 
   function recusar(item) {
-    const e = { bar: -2 };
+    const e = {};
     let fala = rnd(["Tranquilo, vem mais coisa por aí.", "Guardando espaço pra picanha, é?", "Estratégia. Respeito."]);
     if (item.rara) { e.sat = -6; fala = "TU RECUSOU A PICANHA DOURADA?! Rapaz..."; }
     const d = aplicar(e);
@@ -535,7 +480,6 @@
 
   function servir(item) {
     S.cont.serviu++;
-    S.fome = clamp(S.fome - 45);
     const e = { sat: item.nol, pts: 15 + Math.max(0, item.nol) * 5 };
     const d = aplicar(e, "comida");
     animarNoleto(item.nol > 0 ? "pula" : "treme");
@@ -591,11 +535,6 @@
     $("corte-barra").onclick = () => finalizar(false);
   }
 
-  /* ================= PAUSA (ficha vermelha) ================= */
-  function turnoPausa() {
-    const fala = S.fome >= 50 ? "Rapaz... esse garçom não passa mais aqui não? Tô ficando com fome." : rnd(["Que paz, hein?", "Dá pra respirar um pouco.", "Bom pra fazer a digestão."]);
-    resultado({ titulo: "🔴 Ficha vermelha", texto: "Os garçons passam reto. A comida assenta (a barriga desce mais rápido), mas a fome do Noleto aumenta.", fala });
-  }
 
   /* ================= EVENTOS ================= */
   function turnoEvento() {
@@ -606,7 +545,7 @@
       if (t === "desafio") return eventoDesafio();
       return eventoQuiz();
     }
-    if (!livres.length) return S.ficha === "verde" ? turnoGarcom() : turnoPausa();
+    if (!livres.length) return turnoGarcom();
     eventoGenerico(rnd(livres));
   }
 
@@ -627,7 +566,6 @@
       if (o.chance !== undefined && Math.random() > o.chance) { efeito = o.alt.e; resp = o.alt.r; }
       if (o.flag === "opsec") S.cont.opsec++;
       if (o.flag === "amigoGarcom") S.flags.amigoGarcom = true;
-      if (o.ficha) { S.ficha = o.ficha; }
       if (o.convidado === "senta") { const cv = CONVIDADOS[ev.convidado]; S.conv.atual = cv.id; S.conv.turnos = cv.turnosNaMesa; S.cont.mesa[cv.id]++; atualizarConvidado(); toast(`🪑 ${cv.apelido} sentou com vocês por ${cv.turnosNaMesa} turnos! ${cv.perk}.`, "info", 2800); }
       const d = aplicar(efeito, "eventos");
       const sat = efeito.sat || 0;
@@ -638,7 +576,7 @@
 
   function eventoQuiz() {
     const cats = Object.keys(QUIZZES);
-    const cat = Math.random() < 0.4 && QUIZZES[S.vibe] ? S.vibe : rnd(cats);
+    const cat = rnd(cats);
     let livres = QUIZZES[cat].filter(q => !S.quizUsados.has(q[0]));
     if (!livres.length) { livres = QUIZZES[cat]; }
     const [pergunta, resp] = rnd(livres);
@@ -723,7 +661,7 @@
         S.travado = false;
         for (let i = 0; i < Math.min(taps, 6); i++) S.prato.push("assets/img/coracao.jpg");
         atualizarPrato();
-        const base = { bar: Math.round(taps * 0.6), enj: Math.round(taps * 0.35), en: 6 };
+        const base = { bar: Math.round(taps * 0.8), en: 6 };
         if (taps > alvo) {
           S.cont.desafio++;
           confetti({ particleCount: 100, spread: 90, origin: { y: 0.7 } });
@@ -780,11 +718,6 @@
     $("conv-turnos").textContent = "";
     S.conv.atual = null;
   }
-  /* bônus de pontos do convidado sentado (Jampa: vai tudo pro vlog) */
-  function multConvidado() {
-    const cv = S.conv.turnos > 0 && CONVIDADOS[S.conv.atual];
-    return cv && cv.ptsBonus ? cv.ptsBonus : 1;
-  }
   /* chamado em cada resultado: comentário (se alguém está na mesa) ou cameo surpresa */
   function convidadoNoResultado() {
     if (!S || S.fim) return null;
@@ -807,7 +740,7 @@
     if (S.conv.turnos <= 0 && !S.eventosUsados.has(cv.chegada.id) && Math.random() < 0.6) ev = cv.chegada;
     if (!ev) {
       const livres = cv.eventos.filter(e => !S.eventosUsados.has(e.id) && (!e.precisaPrato || S.prato.length));
-      if (!livres.length) return S.ficha === "verde" ? turnoGarcom() : turnoPausa();
+      if (!livres.length) return turnoGarcom();
       ev = rnd(livres);
     }
     ev.convidado = cv.id;
@@ -902,6 +835,7 @@
 
   /* ---------------- história (abertura/encerramento) ---------------- */
   function mostrarHistoria(slides, aoFim) {
+    if (!slides.length) return aoFim();
     mostrarTela("tela-historia");
     let i = 0, digit = null, completo = false;
     const txt = $("historia-texto"), emo = $("historia-emoji"), pts = $("historia-pontos");
@@ -942,8 +876,6 @@
     S = novoEstado(nome);
     const slides = [
       ...(comHistoria ? HISTORIA_ABERTURA : []),
-      { foto: "feliz", texto: VIBES[S.vibe] },
-      { emoji: "🟢", texto: "Dica: a fichinha na mesa controla os garçons. Verde, eles passam. Vermelha, você descansa e digere... mas o Noleto fica com fome." },
     ];
     mostrarHistoria(slides, comecarPartida);
   }
@@ -957,7 +889,13 @@
     atualizarPrato();
     atualizarHUD();
     falar(`E aí, {nome}! Finalmente, né? Rapaz, que massa te ver pessoalmente!`);
-    painel(`<div class="resultado"><p class="painel-titulo">🍽️ Vocês se sentam à mesa</p><p class="painel-texto">São 19:00. O cheiro de churrasco toma conta do salão.</p><button class="btn continuar" id="btn-comecar">Bora! ▶</button></div>`);
+    painel(`<div class="como-jogar">
+      <p class="painel-titulo">🍽️ Como jogar</p>
+      <div class="cj-linha"><b>😊 Humor do Noleto</b><span>Cai com o tempo. Suba escolhendo bons assuntos e servindo comida pra ele. <em>Se zerar, ele vai embora.</em></span></div>
+      <div class="cj-linha"><b>⚡ Sua energia</b><span>Cai com o tempo e quando você conversa. Coma pra recuperar. <em>Se zerar, você apaga.</em></span></div>
+      <div class="cj-linha"><b>🍖 Sua barriga</b><span>Enche quando você come e esvazia aos poucos. <em>Se chegar a 100, você passa mal.</em></span></div>
+      <p class="painel-texto">🎯 Aguente até o restaurante fechar, às 23h, com o Noleto feliz.</p>
+      <button class="btn continuar" id="btn-comecar">Bora! ▶</button></div>`);
     $("btn-comecar").onclick = ev => { ev.currentTarget.disabled = true; SFX.tocar("clink"); proximoTurno(); };
   }
 
@@ -991,13 +929,6 @@
     });
     // navegadores só liberam áudio após um gesto: começa a música do menu no primeiro toque
     document.addEventListener("pointerdown", () => { if (!S) SFX.musica("samba"); }, { once: true });
-    $("btn-ficha").onclick = () => {
-      if (!S || S.travado || S.fim) return;
-      S.ficha = S.ficha === "verde" ? "vermelha" : "verde";
-      SFX.tocar("clink");
-      atualizarHUD();
-      toast(S.ficha === "verde" ? "🟢 Ficha verde: os garçons vão passar." : "🔴 Ficha vermelha: pausa pra digestão.", "info", 1600);
-    };
     $("btn-conta").onclick = () => {
       if (!S || S.travado || S.fim) return;
       confirmar("Pedir a conta agora? A noite termina aqui, e você leva um bônus de saída elegante.", () => encerrar("conta"));
